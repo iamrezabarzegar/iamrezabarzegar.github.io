@@ -1,0 +1,36 @@
+title: Meeting Transcript Analysis
+short: Meeting transcript analysis
+summary: A four-stage LangGraph workflow that summarizes a meeting transcript with context retrieved from a local Chroma index, extracts one follow-up task as a validated record and files it in Notion. The language model, Llama 3, runs locally through Ollama.
+section: projects
+group: Personal software
+categories:
+- software
+period: Sep 2025
+sort: 2025-09
+status: Complete · accuracy not measured
+stack:
+- Python
+- LangGraph
+- LangChain
+- Ollama (Llama 3)
+- Chroma
+- FastAPI
+- LangServe
+- Notion API
+result:
+  value: 4 stages
+  label: summary, extraction, publication and report, connected in one state graph
+links:
+  repo: https://github.com/iamrezabarzegar/Automating-Meeting-Analysis-AI-Agent
+  report: https://github.com/iamrezabarzegar/Automating-Meeting-Analysis-AI-Agent/blob/main/docs/Meeting%20Transcript%20Analysis%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/meeting-transcript-analysis/workflow.png
+  alt: 'Workflow: transcript chunks indexed offline in Chroma supply context to the summary stage, followed by extracting one action, sending the task record and assembling the report'
+sections:
+- heading: How it works
+  body: An indexing step splits the transcript into chunks of up to 1,500 characters with 200 of overlap, embeds them with Ollama and stores them in Chroma. The summary stage retrieves the closest chunks and asks the model for a summary at temperature 0. The extraction stage binds a Pydantic schema to the model, so its reply must be a JSON record with a task title, an assignee and a description. The publication stage creates the task as a page in a Notion database, and the last stage assembles a Markdown report with the summary and the result of each Notion request. FastAPI with LangServe serves the same workflow over HTTP.
+limitations:
+- The extraction stage returns at most one task per transcript.
+- A well-formed record can still name the wrong task or person; I have no measured accuracy for the summaries or the extracted tasks.
+related:
+- routine

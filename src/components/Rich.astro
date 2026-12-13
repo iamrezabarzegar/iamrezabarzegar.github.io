@@ -1,0 +1,10 @@
+---
+import { blocks, inline } from '../lib/rich';
+interface Props {
+  text: string;
+  inline?: boolean;
+  class?: string;
+}
+const { text, inline: isInline = false, class: cls } = Astro.props;
+---
+{isInline ? <span class={cls} set:html={inline(text)} /> : <div class={cls} set:html={blocks(text)} />}

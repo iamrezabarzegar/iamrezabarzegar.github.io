@@ -1,0 +1,554 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ProjectList from '../components/ProjectList.astro';
+import LabPreviews from '../components/LabPreviews.astro';
+import Tex from '../components/Tex.astro';
+import { inline } from '../lib/rich';
+import { byIds, projectHref } from '../lib/projects';
+import { timeline } from '../data/background';
+import { site } from '../data/site';
+
+const platforms = await byIds(['simurgh360', 'odaroo', 'pexi']);
+const more = await byIds(['heated-cylinder-wake-pinn', 'spectranet', 'airfoil-pinn', 'urban-water-distribution', 'geothermal-orc', 'routine']);
+const themes = [
+  {
+    n: '01',
+    title: 'Scientific machine learning',
+    body: 'Physics-informed and physics-constrained networks, and the diagnostics that show when a small loss hides wrong physics.',
+    links: [
+      { href: '/research/pi-crnn-droplet-collision/', label: 'PI-CRNN' },
+      { href: '/research/heated-cylinder-wake-pinn/', label: 'Heated-cylinder PINN' },
+      { href: '/research/pinnsight/', label: 'pinnsight' },
+      { href: '/research/spectranet/', label: 'SpectraNet' },
+    ],
+  },
+  {
+    n: '02',
+    title: 'CFD and numerical methods',
+    body: 'Finite-volume RANS, phase-field and VOF solvers, panel methods and network solvers, each verified against exact solutions or independent codes.',
+    links: [
+      { href: '/research/rans-eddy-viscosity-fitting/', label: 'RANS force fitting' },
+      { href: '/engineering/vena-contracta/', label: 'Vena contracta' },
+      { href: '/engineering/urban-water-distribution/', label: 'Water networks' },
+      { href: '/lab/airfoil/', label: 'Panel method' },
+    ],
+  },
+  {
+    n: '03',
+    title: 'Engineering software and intelligent systems',
+    body: 'Full-stack platforms for companies and a startup, simulators that run in the browser, and a camera-based racing stack.',
+    links: [
+      { href: '/engineering/simurgh360/', label: 'Simurgh360' },
+      { href: '/engineering/odaroo/', label: 'Odaroo' },
+      { href: '/engineering/pexi/', label: 'PEXI' },
+      { href: '/engineering/f1tenth-autonomous-racing/', label: 'F1TENTH' },
+    ],
+  },
+];
+const method = [
+  { step: 'Formulate', text: 'Write the equations and their exact solutions down before the code.', ex: 'The Hagen–Poiseuille profile drives my pipe-flow loss to 5 × 10⁻¹⁶, so the objective itself is right.', href: '/research/pinns-ode-and-pipe-flow/' },
+  { step: 'Implement', text: 'Build the solver myself when the check depends on knowing every term.', ex: 'A finite-volume RANS solver with SIMPLEC and Rhie–Chow interpolation, and a phase-field solver.', href: '/research/rans-eddy-viscosity-fitting/' },
+  { step: 'Train or build', text: 'Learn only what has to be learned; make the rest exact.', ex: 'PI-CRNN learns the momentum update; continuity, mass and symmetry hold by construction.', href: '/research/pi-crnn-droplet-collision/' },
+  { step: 'Verify', text: 'Compare with something the model was not tuned to.', ex: 'Exact discrete solutions, OpenFOAM within 0.2%, EPANET within 0.21 m.', href: '/engineering/urban-water-distribution/' },
+  { step: 'Find the failure', text: 'Look at the raw output before trusting the summary number.', ex: 'A Strouhal number of 0.153 came from the edge of the search band, not from shedding.', href: '/research/heated-cylinder-wake-pinn/' },
+  { step: 'Refine', text: 'Turn each failure into a check that runs every time.', ex: 'Reference-free rollout checks with automatic rollback; a corner window sized to the board.', href: '/engineering/camera-calibration/' },
+  { step: 'Document', text: 'Keep the corrections, not just the final answer.', ex: '19 dated corrections in one study, 60 documented defects in another, a report for every public project.', href: '/projects/' },
+];
+const bg = timeline.filter((t) => t.home);
+---
+<Base>
+  <Hero />
+
+  <section class="section" aria-labelledby="focus">
+    <div class="wrap">
+      <SectionHead idx="01" kicker="Focus" title="Three fields, one habit" id="focus">
+        <p>
+          The same question runs through my research and my engineering: does the result follow from the physics, or only from the
+          way it was measured? I write the equations down, implement them, and test the implementation against something the loss
+          cannot fool.
+        </p>
+      </SectionHead>
+      <div class="themes">
+        {themes.map((t) => (
+          <article class="theme">
+            <p class="num">{t.n}</p>
+            <h3>{t.title}</h3>
+            <p class="text-2">{t.body}</p>
+            <ul class="tlinks">
+              {t.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="flagship">
+    <div class="wrap">
+      <SectionHead idx="02" kicker="Flagship research" title="Two studies in the Fluid Mechanics Lab" id="flagship">
+        <p>Both are in progress and unpublished. Each page gives the question, the method, how it was verified, the results with their conditions, and the limits.</p>
+      </SectionHead>
+      <div class="studies">
+        <a class="study" href="/research/pi-crnn-droplet-collision/">
+          <div class="s-text">
+            <p class="meta">Multiphase flow · scientific machine learning</p>
+            <h3>A network that never sees a solution simulates a droplet collision</h3>
+            <p class="text-2">
+              A 1.8-million-parameter recurrent simulator, trained only on the residuals of its own discretized equations, carries a
+              planar head-on collision at <Tex expr={String.raw`We = 75,\ Re = 150`} /> through coalescence, a thin sheet, recoil and oscillation.
+            </p>
+            <span class="arrow-link">Read the case study</span>
+          </div>
+          <dl class="s-nums">
+            <div><dt>Shape error against the exact discrete solution, three time windows</dt><dd class="num">0.036 · 0.092 · 0.050</dd></div>
+            <div><dt>Share of the remaining gap to VOF due to interface width</dt><dd class="num">94%</dd></div>
+            <div><dt>Validated against experiment</dt><dd>No experiment exists for this case</dd></div>
+          </dl>
+        </a>
+        <a class="study" href="/research/rans-eddy-viscosity-fitting/">
+          <div class="s-text">
+            <p class="meta">Turbulence modeling · RANS</p>
+            <h3>Fit the force the flow feels, not the stress</h3>
+            <p class="text-2">
+              An eddy viscosity fitted to the true Reynolds stress can still give the wrong separation bubble. Fitting the stress's
+              pressure-projected force instead halved the recirculation-length error on five periodic hills.
+            </p>
+            <span class="arrow-link">Read the case study</span>
+          </div>
+          <dl class="s-nums">
+            <div><dt>Mean recirculation-length error, five hills</dt><dd class="num">17.5% → 7.9%</dd></div>
+            <div><dt>Independent OpenFOAM implementation</dt><dd class="num">within 0.2%</dd></div>
+            <div><dt>Scope</dt><dd>Reconstruction from known stress, not a predictive closure</dd></div>
+          </dl>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="selected-work" id="selected-work">
+    <div class="wrap">
+      <SectionHead idx="03" kicker="Selected engineering work" title="Platforms that companies run on">
+        <p>Freelance and startup work since 2023: integration, data models, migrations and tests, built mostly with Django, Next.js and PostgreSQL.</p>
+      </SectionHead>
+      <div class="work">
+        {platforms.map((p) => (
+          <a class="w-row" href={projectHref(p)}>
+            <div class="w-head">
+              <p class="meta">{p.data.group} · {p.data.period}</p>
+              <h3 set:html={inline(p.data.title)} />
+            </div>
+            <p class="text-2 w-sum" set:html={inline(p.data.summary)} />
+            <dl class="w-facts">
+              {(p.data.result ? [p.data.result, ...p.data.facts] : p.data.facts).slice(0, 2).map((f) => (
+                <div><dt set:html={inline(f.label)} /><dd class="num" set:html={inline(f.value)} /></div>
+              ))}
+            </dl>
+          </a>
+        ))}
+      </div>
+      <p class="after"><a class="arrow-link" href="/engineering/">All engineering work, including Mahdiran and the thermal-fluid projects</a></p>
+    </div>
+  </section>
+
+  <section class="section grid-bg lab" aria-labelledby="lab">
+    <div class="wrap">
+      <SectionHead idx="04" kicker="Computational Lab" title="Solvers you can run in the browser" id="lab">
+        <p>Three working demonstrations. Each one computes its results on your device and states its model and its limits.</p>
+      </SectionHead>
+      <div class="labs">
+        <a class="lab-card" href="/lab/airfoil/">
+          <LabPreviews kind="airfoil" />
+          <h3>Airfoil panel method</h3>
+          <p class="text-2">Hess–Smith solver for any NACA 4-digit section, with a live check against the exact Joukowski solution.</p>
+        </a>
+        <a class="lab-card" href="/lab/droplets/">
+          <LabPreviews kind="droplets" />
+          <h3>Phase-field droplets</h3>
+          <p class="text-2">Two drops relaxing under the Cahn–Hilliard equation, with mass and free energy tracked every step.</p>
+        </a>
+        <a class="lab-card" href="/lab/pinn/">
+          <LabPreviews kind="pinn" />
+          <h3>A PINN, trained live</h3>
+          <p class="text-2">A small physics-informed network learns an ODE from the equation alone; residual and true error side by side.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="method">
+    <div class="wrap">
+      <SectionHead idx="05" kicker="Method" title="How I work on a problem" id="method" />
+      <ol class="steps">
+        {method.map((m, i) => (
+          <li class="step">
+            <p class="num">{String(i + 1).padStart(2, '0')}</p>
+            <div>
+              <h3>{m.step}</h3>
+              <p class="text-2">{m.text}</p>
+              <p class="ex"><a href={m.href}>{m.ex}</a></p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="more">
+    <div class="wrap">
+      <SectionHead idx="06" kicker="More projects" title="Selected projects" id="more" />
+      <ProjectList items={more} />
+      <p class="after"><a class="arrow-link" href="/projects/">The full archive of 28 projects, with filters and search</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="background">
+    <div class="wrap">
+      <SectionHead idx="07" kicker="Background" title="Education, research, teaching" id="background" />
+      <ol class="tl">
+        {bg.map((e) => (
+          <li>
+            <p class="meta">{e.when}</p>
+            <div>
+              <h3>{e.title}</h3>
+              <p class="text-2">{e.where}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="after"><a class="arrow-link" href="/about/">More about me</a> <a class="arrow-link" href="/cv/">Curriculum vitae</a></p>
+    </div>
+  </section>
+
+  <section class="section contact" aria-labelledby="contact">
+    <div class="wrap c-grid">
+      <SectionHead idx="08" kicker="Contact" title="Research collaborations, internships and engineering work" id="contact">
+        <p>
+          I'm looking for research internships and remote research collaborations in CFD and scientific machine learning, and I take on
+          software engineering work. Email is the best way to reach me.
+        </p>
+      </SectionHead>
+      <div class="c-actions">
+        <a class="btn btn--primary" href={`mailto:${site.email}`}>{site.email}</a>
+        <ul class="c-links">
+          <li><a class="ext" href={site.links.github} rel="me">GitHub</a></li>
+          <li><a class="ext" href={site.links.linkedin} rel="me">LinkedIn</a></li>
+          <li><a class="ext" href={site.links.orcid} rel="me">ORCID</a></li>
+          <li><a href="/contact/">Contact page</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .themes {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .theme {
+    display: grid;
+    gap: 0.8rem;
+    align-content: start;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .theme h3 {
+    font-size: var(--step-2);
+  }
+
+  .tlinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    margin: 0.2rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+
+  .tlinks a {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+  }
+
+  .studies {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .study {
+    display: grid;
+    gap: 1.5rem 3rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+    background: var(--bg-2);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--t-mid) var(--ease);
+  }
+
+  .study:hover {
+    border-color: var(--accent);
+  }
+
+  .s-text {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+
+  .study h3 {
+    font-size: var(--step-3);
+    max-width: 22ch;
+    color: var(--text);
+  }
+
+  .s-nums,
+  .w-facts {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    align-content: start;
+    border-top: 1px solid var(--border);
+  }
+
+  .s-nums div,
+  .w-facts div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.2rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .s-nums dt,
+  .w-facts dt {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .s-nums dd,
+  .w-facts dd {
+    margin: 0;
+    font-size: var(--step-1);
+    color: var(--text-2);
+  }
+
+  .s-nums dd.num,
+  .w-facts dd.num {
+    color: var(--accent-2);
+  }
+
+  .work {
+    border-top: 1px solid var(--border);
+  }
+
+  .w-row {
+    display: grid;
+    gap: 0.8rem 2.5rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--border);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .w-row h3 {
+    font-size: var(--step-2);
+    line-height: 1.2;
+    color: var(--text);
+    margin-top: 0.4rem;
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .w-row:hover h3 {
+    color: var(--accent);
+  }
+
+  .w-sum {
+    font-size: 0.9375rem;
+  }
+
+  .after {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin-top: 1.75rem;
+  }
+
+  .lab {
+    background-color: var(--bg-2);
+  }
+
+  .labs {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .lab-card {
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+    background: var(--bg);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--t-mid) var(--ease);
+  }
+
+  .lab-card:hover {
+    border-color: var(--accent);
+  }
+
+  .lab-card h3 {
+    font-size: var(--step-1);
+    color: var(--text);
+    margin-top: 0.3rem;
+  }
+
+  .lab-card p {
+    font-size: 0.9375rem;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step h3 {
+    font-size: var(--step-1);
+  }
+
+  .step .text-2 {
+    margin-top: 0.3rem;
+  }
+
+  .ex {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .ex a {
+    text-decoration: none;
+  }
+
+  .ex a:hover {
+    text-decoration: underline;
+  }
+
+  .tl {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .tl li {
+    display: grid;
+    gap: 0.4rem 2rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tl h3 {
+    font-size: 1.0625rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .tl .text-2 {
+    font-size: 0.9375rem;
+    margin-top: 0.2rem;
+  }
+
+  .c-grid {
+    display: grid;
+    gap: 1rem 3rem;
+    align-items: end;
+  }
+
+  .c-actions {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .c-actions .btn {
+    justify-self: start;
+    font-size: 1rem;
+  }
+
+  .c-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .c-links a {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .themes {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0 2.5rem;
+    }
+
+    .theme {
+      border-bottom: 0;
+      padding-top: 1.5rem;
+    }
+
+    .study {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+    .w-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 15rem;
+      align-items: start;
+    }
+
+    .labs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .steps {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 3rem;
+    }
+
+    .tl li {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+
+    .c-grid {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+  }
+</style>

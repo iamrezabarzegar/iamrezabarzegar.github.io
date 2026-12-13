@@ -1,0 +1,55 @@
+title: OTP Authentication API in Go
+short: OTP authentication API in Go
+summary: 'A phone sign-in service: six-digit one-time codes stored only as HMAC digests in Redis with a two-minute expiry, per-number rate limiting, PostgreSQL users and JWT sessions, documented with OpenAPI. Its report includes a security analysis of what it does not yet defend against.'
+section: projects
+group: Personal software
+categories:
+- software
+- open-source
+period: Sep 2025
+sort: 2025-09
+status: Complete · for local use and study
+featured: 2
+stack:
+- Go
+- chi
+- Redis
+- PostgreSQL
+- JWT
+- OpenAPI 3.0
+- Docker
+result:
+  value: 5 routes
+  label: Two public authentication routes and three token-protected user routes, checked end to end
+facts:
+- value: 120 s
+  label: code lifetime
+- value: 3 per 10 min
+  label: code requests allowed per phone number
+- value: 24 h
+  label: session token lifetime
+links:
+  repo: https://github.com/iamrezabarzegar/GO-OTP-Auth
+  report: https://github.com/iamrezabarzegar/GO-OTP-Auth/blob/main/docs/OTP%20Authentication%20API%20in%20Go%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/otp-auth-api/sign-in-sequence.png
+  alt: Sequence of the two authentication calls between the client, the API, Redis and PostgreSQL
+sections:
+- heading: How it works
+  body: |-
+    - **Codes.** Four bytes from `crypto/rand`, reduced modulo 10⁶ and zero-padded to six digits.
+    - **Storage.** Redis holds only $h = \mathrm{HMAC\text{-}SHA256}(k, \text{code})$ under the phone number with a 120 s expiry, so a copy of the Redis data does not reveal live codes as long as the key stays secret.
+    - **Rate limit.** A counter per phone number with a 600 s window; a fourth request returns HTTP 429.
+    - **Verification.** The submitted code is hashed and compared, the key is deleted on a match, the user is found or created in PostgreSQL and an HS256 token is signed.
+    - **Protected routes.** A chi middleware accepts only HMAC-signed bearer tokens.
+- heading: What it does not defend against
+  body: I wrote the limits down rather than leave them for a reader to find. Verification attempts are not limited, so a code can be guessed while it is valid; two simultaneous requests with the correct code can both succeed, because the code is read and deleted in separate steps; anyone can block sign-in for a number for ten minutes by requesting three codes for it; and codes are logged rather than sent by SMS, so the service is meant for local use and study.
+figures:
+- src: ../../assets/projects/otp-auth-api/swagger-ui-routes.png
+  alt: Swagger UI served by the service at /docs/, listing the two public authentication routes and the three token-protected user routes
+  caption: The Swagger UI the service serves at /docs/, from a local run.
+  after: 0
+limitations:
+- 'Not production-ready: unlimited verification attempts, a read-then-delete race and logged codes, as described above.'
+related:
+- routine

@@ -1,0 +1,85 @@
+---
+import Mark from './Mark.astro';
+import { site } from '../data/site';
+---
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div class="who">
+      <Mark size={26} />
+      <div>
+        <p class="name">{site.name}</p>
+        <p class="meta">Mechanical Engineering · {site.affiliation} · {site.location}</p>
+      </div>
+    </div>
+    <ul class="links" aria-label="Contact and profiles">
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li><a class="ext" href={site.links.github} rel="me">GitHub</a></li>
+      <li><a class="ext" href={site.links.linkedin} rel="me">LinkedIn</a></li>
+      <li><a class="ext" href={site.links.orcid} rel="me">ORCID</a></li>
+    </ul>
+    <p class="meta fine">
+      Updated {new Date(site.updated + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} ·
+      <a href={site.links.repo}>Source of this site</a> · Static site, no tracking.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-2);
+    padding-block: 2.75rem 2.25rem;
+  }
+
+  .foot {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  .who {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    text-decoration: none;
+  }
+
+  .fine a {
+    color: var(--muted);
+  }
+
+  @media (min-width: 880px) {
+    .foot {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+
+    .links {
+      justify-content: flex-end;
+    }
+
+    .fine {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

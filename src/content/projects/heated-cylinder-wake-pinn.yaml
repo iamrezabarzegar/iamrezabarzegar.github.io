@@ -1,0 +1,91 @@
+title: Physics-Informed Neural Network for a Heated-Cylinder Wake
+short: PINN for a heated-cylinder wake
+summary: A data-free, time-dependent PINN for the flow and temperature behind a heated cylinder at $Re$ = 200. Re-analysis of the saved checkpoint showed that its reported shedding frequency came from a steady, mirror-symmetric wake and the edge of the frequency search band, not from vortex shedding.
+section: research
+group: Independent research
+categories:
+- research
+- sciml
+- cfd
+period: Feb 2026 – Apr 2026
+sort: 2026-02
+status: Complete · negative result documented
+featured: 3
+stack:
+- Python
+- PyTorch
+- Adam and L-BFGS
+result:
+  value: St = 0.153 was not shedding
+  label: The reported frequency followed the lower edge of the search band
+facts:
+- value: 83,588
+  label: parameters, 6 hidden layers of 128 tanh units
+- value: −0.996
+  label: 'correlation of the mirrored probes: a symmetric wake'
+- value: ≈ 0.196
+  label: Strouhal number expected for this flow
+- value: '5'
+  label: design iterations of domain, sampling and training
+links:
+  repo: https://github.com/iamrezabarzegar/PINN-Heated-Cylinder-Wake
+  report: https://github.com/iamrezabarzegar/PINN-Heated-Cylinder-Wake/blob/main/docs/PINN%20Heated-Cylinder%20Wake%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/heated-cylinder-wake-pinn/version-4-vorticity-snapshots.png
+  alt: Vorticity at t = 45, 50, 55 and 60 from version 4; the four snapshots are nearly identical
+sections:
+- heading: Question
+  body: |-
+    Can a mesh-free network trained only on the governing equations produce the von Kármán vortex street behind a heated cylinder, and its shedding frequency? The network maps $(x, y, t)$ to velocity $(u, v)$, pressure $p$ and temperature $T$. Its loss contains the residuals of the two-dimensional incompressible Navier–Stokes, continuity and energy equations at $Re$ = 200 and $Pr$ = 0.71, with inlet, outlet, far-field, no-slip, wall-temperature and initial conditions. No simulation or experimental data enter training.
+
+    $$\frac{\partial T}{\partial t} + u\frac{\partial T}{\partial x} + v\frac{\partial T}{\partial y} = \frac{1}{Re\,Pr}\nabla^2 T, \qquad St = \frac{f D}{U_\infty}$$
+
+    For this flow the Strouhal number should be about 0.196.
+- heading: Five design iterations
+  body: Over five versions the domain grew from a small, wall-bounded box to an open domain $x \in [-4, 12]$, $y \in [-4, 4]$, $t \in [0, 60]$ with far-field side conditions. Collocation points were biased toward the near wake (20% uniform, 55% in a wake band, 25% in a ring around the cylinder) and redrawn every 1,000 steps, an early inlet perturbation was added to break symmetry, and training ran in three time windows ($t \le 5$, 20 and 60) for 37,000 Adam steps followed by L-BFGS.
+  table:
+    head:
+    - Version
+    - What the saved figures show
+    - Reported St
+    rows:
+    - - '1'
+      - The flow almost stops behind the cylinder
+      - none
+    - - '2'
+      - Vorticity sheets along the side walls, steady wake
+      - '0.144'
+    - - '3'
+      - Steady symmetric shear layers; spectrum largest at f = 0
+      - '0.151'
+    - - '4'
+      - Four nearly identical vorticity snapshots
+      - 0.154 / 0.152
+    - - '5'
+      - The same field with fluctuations of about 0.06
+      - 0.149 / 0.146
+    caption: Each version as recorded in its saved figures and analysis.
+- heading: What the checkpoint shows
+  body: 'Reloading the final checkpoint reproduces the saved values exactly: St = 0.154 and 0.152 at the mirrored probes $(4, \pm 0.7)$, a mean of 0.153 and a probe correlation of −0.996. Looking at the raw signals changes their meaning. No probe signal completes a single oscillation in the analysis window, and every spectrum falls monotonically from zero frequency. The reported value follows the lower edge of the frequency search band: a lower edge of 0.10 gives 0.153, and 0.14 gives 0.20. In a vortex street the transverse velocity at mirrored probes moves in phase, so a correlation of −0.996 confirms that the slow drift of the learned wake is mirror-symmetric.'
+- heading: What it taught me
+  body: 'A plausible number came out of the analysis pipeline, not out of the physics. The checks that exposed it are cheap and general: read the raw signal before the spectrum, vary the analysis settings and see whether the answer moves with them, and test the symmetry the physical solution must break. The changes most likely to help next are a perturbation whose transverse velocity is even in $y$, causal weighting in time and more collocation points upstream of the cylinder.'
+figures:
+- src: ../../assets/projects/heated-cylinder-wake-pinn/domain-and-collocation-points.png
+  alt: Computational domain with boundary conditions and a sample of interior collocation points colored by sampling group
+  caption: 'The final domain, its boundary conditions and a 6,000-point draw of the interior collocation points: uniform (20%), wake band (55%) and ring around the cylinder (25%).'
+  after: 1
+- src: ../../assets/projects/heated-cylinder-wake-pinn/checkpoint-reanalysis.png
+  alt: 'Re-analysis of the saved checkpoint: raw probe signals over the whole run and their spectra'
+  caption: 'Re-analysis of the saved checkpoint: the raw probe signals never complete an oscillation, and the spectra fall monotonically from zero frequency.'
+  after: 2
+- src: ../../assets/projects/heated-cylinder-wake-pinn/temperature-t60.png
+  alt: Temperature field at t = 60 from the saved checkpoint with contour lines
+  caption: 'Temperature at t = 60 computed from the saved checkpoint: a steady, symmetric thermal wake.'
+  after: 3
+limitations:
+- Vortex shedding was not reproduced.
+- One Reynolds number, one network size and one training schedule.
+related:
+- pinns-ode-and-pipe-flow
+- pinnsight
+- pi-crnn-droplet-collision

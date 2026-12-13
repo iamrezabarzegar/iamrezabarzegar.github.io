@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import LabShell from '../../components/LabShell.astro';
+import Tex from '../../components/Tex.astro';
+import AirfoilLab from '../../islands/AirfoilLab.tsx';
+---
+<Base title="Airfoil panel method" description="Interactive Hess–Smith panel method for NACA 4-digit and Joukowski sections: speed and pressure fields, surface pressure, inviscid lift curve and a live convergence check against the exact Joukowski solution.">
+  <LabShell title="Airfoil panel method" short="Airfoil" kicker="Inviscid aerodynamics">
+    <p slot="intro">
+      A Hess–Smith panel method ported from my <a href="/research/airfoil-pinn/">Airfoil-PINN</a> project. The single operating point is
+      solved on the main thread as you move a slider; the field, the streamlines and the lift curve are computed in a background thread.
+    </p>
+    <div class="island-slot"><AirfoilLab client:only="react" /></div>
+    <div slot="notes">
+      <h2>Model</h2>
+      <div class="prose">
+        <p>
+          Constant-strength source panels carry the thickness, one shared vortex strength carries the circulation, and the Kutta
+          condition makes the flow leave the trailing edge smoothly. The lift follows from the circulation and, independently, from
+          integrating the surface pressure; the two should agree.
+        </p>
+        <Tex display expr={String.raw`C_L = \frac{2\Gamma}{U_\infty c}, \qquad C_p = 1 - \left(\frac{V_t}{U_\infty}\right)^2`} />
+        <p>
+          The flow is inviscid and incompressible. There is no boundary layer, so there is no drag, no separation and no stall at any angle,
+          and the lift slope is higher than measured: about 12% above Ladson's NACA 0012 data in my project report.
+        </p>
+      </div>
+    </div>
+    <div slot="notes">
+      <h2>How it is checked</h2>
+      <div class="prose">
+        <p>
+          For a Joukowski section the exact answer is known from conformal mapping:
+          <Tex expr={String.raw`\Gamma = 4\pi U_\infty a \sin(\alpha + \beta)`} />. The site's automated tests require the panel lift to be within 3%
+          of it at 130 panels and to converge as panels are added; the convergence chart shows the same check live. For NACA sections the
+          tests compare the zero-lift angle of NACA 4412 with thin-airfoil theory (−4.15°) and the lift slope of NACA 0012 with
+          <Tex expr={String.raw`2\pi(1 + 0.77\,t/c)`} />.
+        </p>
+      </div>
+    </div>
+  </LabShell>
+</Base>

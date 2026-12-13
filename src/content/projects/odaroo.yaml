@@ -1,0 +1,44 @@
+title: 'Odaroo: Online Pharmacy Platform'
+short: 'Odaroo: online pharmacy'
+summary: 'A rebuild of a Persian online pharmacy on Next.js and Django with PostgreSQL: a catalog migrated from a hosted store builder, checkout, phone sign-in, a content system, and workflows for doctor appointments, consultations and prescriptions.'
+section: engineering
+group: Client platform · freelance
+categories:
+- software
+period: Aug 2026 – present
+sort: 2026-08
+status: Ongoing
+featured: 2
+role: 'Freelance full-stack developer: architecture, backend, frontend and the catalog migration.'
+context: A pharmacy in Kerman that sold online through a hosted store builder (Sazito).
+stack:
+- Next.js
+- TypeScript
+- Django
+- Django REST Framework
+- PostgreSQL
+result:
+  value: 441 + 353
+  label: Backend and frontend tests passing
+facts:
+- value: '161'
+  label: products migrated
+- value: '294'
+  label: categories migrated
+- value: '531'
+  label: product images migrated
+diagram: odaroo
+sections:
+- heading: Problem
+  body: The pharmacy sold online through a hosted store builder. The rebuild moves it to its own platform with checkout, phone sign-in, a content system and services that connect customers with doctors, and it had to take over the existing catalog, in Persian and right to left.
+- heading: Architecture
+  body: 'A Next.js frontend talks to a Django backend with a PostgreSQL database. Customers sign in with their phone number through one-time codes. The backend holds the catalog, orders and checkout, the content system, and the clinical workflows: doctor appointments, consultations and prescriptions.'
+- heading: Catalog migration
+  body: I migrated 161 products, 294 categories and 531 images from Sazito into the new data model.
+- heading: Sensitive data
+  body: Consultations and prescriptions are medical information. This page shows no customer, patient, prescription or consultation data, and the platform's screens are not published here.
+limitations:
+- The platform is ongoing work; the code is private and no screens are shown, because they contain customer and clinical workflows.
+related:
+- simurgh360
+- pexi

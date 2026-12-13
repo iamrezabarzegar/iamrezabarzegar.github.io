@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import LabPreviews from '../../components/LabPreviews.astro';
+const demos = [
+  { href: '/lab/airfoil/', kind: 'airfoil' as const, title: 'Airfoil panel method', model: 'Hess–Smith panel method, inviscid and incompressible', check: 'Checked against the exact Joukowski solution and thin-airfoil theory', body: 'Design any NACA 4-digit section, set the angle of attack and see the speed or pressure field, the surface pressure and the lift curve. Switch to a Joukowski section to watch the panel solution converge to the exact answer.' },
+  { href: '/lab/droplets/', kind: 'droplets' as const, title: 'Phase-field droplets', model: 'Cahn–Hilliard equation, stabilized semi-implicit Fourier scheme', check: 'Mass conserved to round-off; free energy tracked every frame', body: 'Two drops merge or exchange mass under the Cahn–Hilliard equation. Change their sizes, gap and interface width, scrub through time and compare two interface widths.' },
+  { href: '/lab/pinn/', kind: 'pinn' as const, title: 'A PINN, trained live', model: 'Two-layer tanh network, exact forward-mode derivative and reverse-mode gradient', check: 'Gradients checked against finite differences in the test suite', body: 'Train a physics-informed network on du/dt = cos(2πt) from the equation alone and watch the loss, the true error and the solution. A second panel shows how a fixed small residual turns into a large error when the problem amplifies it.' },
+];
+---
+<Base title="Computational Lab" description="Interactive engineering demonstrations that compute in the browser: a Hess–Smith airfoil panel method checked against the exact Joukowski solution, a Cahn–Hilliard phase-field droplet solver and a physics-informed neural network trained live.">
+  <section class="wrap head">
+    <SectionHead level={1} kicker="Computational Lab" title="Working numerical demonstrations">
+      <p>
+        Each demonstration runs a real solver on your device, off the main thread where the work is heavy. Each one states its model,
+        its assumptions and how its numbers were checked. They are educational tools built for this site, related to my projects but not
+        the research codes themselves.
+      </p>
+    </SectionHead>
+  </section>
+  <section class="wrap demos">
+    {demos.map((d, i) => (
+      <a class="demo" href={d.href}>
+        <div class="d-prev"><LabPreviews kind={d.kind} /></div>
+        <div class="d-text">
+          <p class="meta">{String(i + 1).padStart(2, '0')} · {d.model}</p>
+          <h2>{d.title}</h2>
+          <p class="text-2">{d.body}</p>
+          <p class="check">{d.check}</p>
+          <span class="arrow-link">Open</span>
+        </div>
+      </a>
+    ))}
+  </section>
+</Base>
+
+<style>
+  .head {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .head :global(.sh-title) {
+    font-size: var(--step-4);
+  }
+
+  .demos {
+    display: grid;
+    gap: 1.25rem;
+    padding-bottom: var(--space-9);
+  }
+
+  .demo {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+    background: var(--bg-2);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--t-mid) var(--ease);
+  }
+
+  .demo:hover {
+    border-color: var(--accent);
+  }
+
+  .d-prev {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-1);
+    background: var(--bg);
+    padding: 0.75rem;
+  }
+
+  .d-text {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  h2 {
+    font-size: var(--step-2);
+    color: var(--text);
+  }
+
+  .check {
+    font-size: 0.875rem;
+    color: var(--accent-2);
+  }
+
+  @media (min-width: 900px) {
+    .demo {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      align-items: center;
+    }
+  }
+</style>

@@ -1,0 +1,92 @@
+title: Physics-Informed Neural Networks for an ODE and Axisymmetric Pipe Flow
+short: PINNs for an ODE and pipe flow
+summary: 'Two PyTorch PINNs from my Fluid Mechanics I course project. The ODE network reaches an RMSE of 2.29 × 10⁻³ against the exact solution. In pipe flow the loss fell while the centerline velocity stayed about 75% below Hagen–Poiseuille: an early case of a low loss hiding wrong physics.'
+section: research
+group: Course project · Fluid Mechanics I
+instructor: Mohamad Sadeq Karimi
+categories:
+- sciml
+- cfd
+period: Sep 2025
+sort: 2025-09
+status: Complete
+stack:
+- Python
+- PyTorch
+result:
+  value: ≈ 75% low
+  label: Centerline velocity at mid-pipe in the archived run, while the training loss fell
+facts:
+- value: 2.29 × 10⁻³
+  label: ODE RMSE against the exact solution at 200 points
+- value: 3.11 vs 12.5
+  label: archived centerline speed against Hagen–Poiseuille
+- value: '1.0'
+  label: loss of the zero-velocity state that traps training
+links:
+  repo: https://github.com/iamrezabarzegar/PINN-for-Pipe-Flow-Analysis
+  report: https://github.com/iamrezabarzegar/PINN-for-Pipe-Flow-Analysis/blob/main/docs/PINNs%20for%20an%20ODE%20and%20Pipe%20Flow%20-%20Project%20Report.pdf
+  lab: /lab/pinn/
+  more:
+  - label: ODE code
+    href: https://github.com/iamrezabarzegar/PINN-Phase-One
+cover:
+  src: ../../assets/projects/pinns-ode-and-pipe-flow/archived-profile-and-loss.png
+  alt: 'Archived run: the network’s axial velocity at mid-pipe against the Hagen–Poiseuille profile, and the training loss over 15,000 epochs'
+sections:
+- heading: 'The ODE: a problem with a known answer'
+  body: |-
+    I chose an initial-value problem with a closed-form solution so every number the network produced could be checked. Training sees only the equation and the initial condition:
+
+    $$\frac{du}{dt} = \cos(2\pi t), \quad u(0) = 1, \qquad u(t) = 1 + \frac{\sin(2\pi t)}{2\pi}$$
+
+    A network with two hidden layers of 20 tanh units, trained with full-batch SGD (learning rate 0.01, 50 collocation points, 3,000 epochs), reaches an RMSE of 2.29 × 10⁻³ and a largest error of 4.30 × 10⁻³. The loss sat between 0.41 and 0.51 from epoch 50 to 1,400. The constant guess $u = 1$ explains that plateau: it satisfies the initial condition exactly and leaves the residual $-\cos(2\pi t)$, whose mean square over the 50 points is 0.51.
+- heading: 'Pipe flow: low loss, wrong flow'
+  body: |-
+    The second network predicts $v_r$, $v_z$ and $p$ in a straight pipe ($R$ = 1, $L$ = 5, $\mu$ = 0.02, $p$ from 5 to 0) from the continuity and momentum residuals in cylindrical coordinates. The exact answer is the Hagen–Poiseuille profile $v_z = 12.5\,(1 - r^2)$, and I checked that it drives the code's own loss to $5 \times 10^{-16}$, so the objective is minimized by the correct answer. In the archived run the loss fell to 0.05, the pressure fell correctly from inlet to outlet and the velocity vanished at the wall, yet the centerline speed at mid-pipe was 3.11 instead of 12.5.
+
+    The reason is a trap in the loss. Zero velocity everywhere with the linear pressure $p = 5 - z$ satisfies every boundary condition and the continuity and radial momentum equations, and leaves an axial momentum residual of exactly −1 at every point: a total loss of 1. The archived run left that plateau only after 12,000 epochs.
+- heading: Reruns
+  body: The code sets no seed, so I reran it twice on a CPU in December 2026. Neither rerun left the plateau.
+  table:
+    head:
+    - Quantity
+    - Archived run
+    - Rerun
+    rows:
+    - - Total loss at epoch 15,000
+      - '0.0517'
+      - '0.9969'
+    - - Centerline speed at z = 2.513 (exact 12.5)
+      - '3.11'
+      - '0.0094'
+    - - Largest axial speed on the grid
+      - above 3.6
+      - '0.013'
+    - - Flow rate at z = 2.513 (exact 19.63)
+      - not saved
+      - '0.013'
+    caption: A second unseeded rerun ended the same way (loss 0.999, centerline speed 0.0033).
+    numeric:
+    - 1
+    - 2
+figures:
+- src: ../../assets/projects/pinns-ode-and-pipe-flow/ode-solution-vs-exact.png
+  alt: Exact solution (blue) and network prediction (red, dashed) of du/dt = cos(2πt) with u(0) = 1 on 0 ≤ t ≤ 1
+  caption: The exact solution and the trained network on 0 ≤ t ≤ 1, as saved in the course notebook.
+  after: 0
+- src: ../../assets/projects/pinns-ode-and-pipe-flow/ode-loss-history.png
+  alt: Total training loss on a log scale over 3,000 epochs, flat near 0.5 until about epoch 1,500, then falling to about 0.0015
+  caption: ODE training loss of the rerun. The dashed line is the loss of the constant guess $u = 1$.
+  after: 0
+- src: ../../assets/projects/pinns-ode-and-pipe-flow/rerun-profile-and-loss.png
+  alt: 'Rerun: axial velocity at z = 2.513 stays near zero against the exact parabola; its loss stays near 1 for all 15,000 epochs while the archived run drops after epoch 12,000'
+  caption: 'Rerun of the pipe-flow network: the velocity stays near zero and the loss near 1, the zero-velocity state.'
+  after: 2
+limitations:
+- 'The pipe code sets no random seed: in three documented runs one left the plateau late and two never did.'
+- For the archived run the weights and sampled points were not saved, so the error over the whole profile cannot be computed.
+- One geometry, one pressure difference, model units.
+related:
+- heated-cylinder-wake-pinn
+- pinnsight

@@ -1,0 +1,88 @@
+title: 'Geothermal Organic Rankine Cycle: Working-Fluid and Exergy Analysis'
+short: Geothermal organic Rankine cycle
+summary: Energy and exergy analysis of a 100 kW, 120 °C geothermal ORC for four working fluids in MATLAB with REFPROP. n-pentane gave the most net power at 36.3% second-law efficiency, but needs 2.12 times the turbine outlet volume flow of R245fa.
+section: engineering
+group: Course project · Renewable Energies
+instructor: Mohamad Ali Bijarchi
+categories:
+- thermal
+period: Oct 2026 – Nov 2026
+sort: 2026-10
+status: Complete
+featured: 5
+stack:
+- MATLAB
+- NIST REFPROP
+- CoolProp (cross-check)
+result:
+  value: 0.11%
+  label: Largest difference between my hand solution and the REFPROP solution for R245fa
+facts:
+- value: 8.764 kW
+  label: net power with n-pentane, 0.71% above R245fa
+- value: 36.27%
+  label: second-law efficiency with n-pentane
+- value: 65.5%
+  label: share of R245fa exergy destruction in the evaporator
+links:
+  repo: https://github.com/iamrezabarzegar/Geothermal-ORC
+  report: https://github.com/iamrezabarzegar/Geothermal-ORC/blob/main/docs/Geothermal%20ORC%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/geothermal-orc/ts-diagram-r245fa.png
+  alt: T-s diagram of the R245fa cycle with the saturation dome, drawn by the MATLAB script from REFPROP properties
+sections:
+- heading: Model
+  body: |-
+    A simple subcritical cycle receives 100 kW from a 120 °C source; the fluid evaporates at 80 °C with 10 K of superheat and condenses at 35 °C. I solved the R245fa base case by hand from property tables, then in MATLAB with REFPROP, and repeated the analysis for R600a, n-pentane and R134a. The turbine efficiency, 0.7999, was inferred from the specified R245fa outlet temperature and held fixed for the other fluids.
+
+    $$\dot m = \frac{\dot Q_{in}}{h_3 - h_2}, \qquad \eta_{II} = \frac{\dot W_{net}}{\dot Q_{in}\left(1 - T_0/T_H\right)}$$
+- heading: Results
+  body: The exergy destroyed in the pump, evaporator, turbine and condenser closes the exergy balance to round-off.
+  table:
+    head:
+    - Fluid
+    - Net power (kW)
+    - Thermal efficiency
+    - Second-law efficiency
+    - Exergy destroyed (kW)
+    rows:
+    - - R245fa
+      - '8.702'
+      - 8.70%
+      - 36.01%
+      - '15.46'
+    - - R600a
+      - '8.549'
+      - 8.55%
+      - 35.38%
+      - '15.62'
+    - - n-pentane
+      - '8.764'
+      - 8.76%
+      - 36.27%
+      - '15.40'
+    - - R134a
+      - '8.451'
+      - 8.45%
+      - 34.98%
+      - '15.71'
+    caption: Four working fluids at the same source, evaporation and condensation conditions.
+    numeric:
+    - 1
+    - 2
+    - 3
+    - 4
+- heading: Reading the result
+  body: The differences between fluids are small and rest on one turbine efficiency for all of them; an independent cross-check with CoolProp gives the same ranking. n-pentane wins on net power mainly through the smallest pump work, but it needs 2.12 times the turbine outlet volume flow of R245fa and condenses below atmospheric pressure, both of which cost money in a real plant.
+figures:
+- src: ../../assets/projects/geothermal-orc/net-power-and-volume-flow.png
+  alt: Net power and turbine outlet volume flow for R245fa, R600a, n-pentane and R134a
+  caption: Net power and turbine outlet volume flow for the four fluids.
+  after: 1
+- src: ../../assets/projects/geothermal-orc/exergy-destruction-by-component.png
+  alt: Exergy destroyed in the pump, evaporator, turbine and condenser for each fluid
+  caption: Exergy destroyed in each component; the evaporator dominates for every fluid.
+  after: 2
+related:
+- thermodynamics-portfolio
+- rankine-lab

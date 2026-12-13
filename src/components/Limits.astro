@@ -1,0 +1,40 @@
+---
+import Rich from './Rich.astro';
+interface Props {
+  items: string[];
+  title?: string;
+}
+const { items, title = 'Limits' } = Astro.props;
+---
+{items.length > 0 && (
+  <aside class="limits" aria-label={title}>
+    <p class="kicker"><span class="idx">!</span><span>{title}</span></p>
+    <ul>
+      {items.map((t) => (
+        <li><Rich text={t} inline /></li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<style>
+  .limits {
+    border-left: 2px solid var(--warm);
+    padding: 0.2rem 0 0.2rem 1.25rem;
+    max-width: var(--measure);
+  }
+
+  .limits .idx {
+    color: var(--warm);
+  }
+
+  ul {
+    margin: 0.8rem 0 0;
+    padding-left: 1.1rem;
+    color: var(--text-2);
+  }
+
+  li + li {
+    margin-top: 0.45rem;
+  }
+</style>

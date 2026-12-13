@@ -1,0 +1,62 @@
+title: 'Airfoil-PINN: Interactive Airfoil Solver'
+short: 'Airfoil-PINN: browser airfoil solver'
+summary: 'A bilingual (English and Persian) airfoil simulator that runs entirely in the browser: a 130-panel Hess–Smith solver, pressure and velocity fields computed off the main thread, and 41-point polar sweeps. It is the front end of a proposed PINN–CFD hybrid whose network is not trained or connected yet.'
+section: research
+group: Independent project
+categories:
+- cfd
+- software
+- tools
+period: Jul 2026 – Aug 2026
+sort: 2026-07
+status: Front end complete · network not integrated
+featured: 5
+stack:
+- React 19
+- TypeScript
+- Vite
+- Web Workers
+- KaTeX
+result:
+  value: 2.4%
+  label: Lift under-predicted against the exact Joukowski solution at 130 panels; the error falls with refinement
+facts:
+- value: −4.30°
+  label: 'NACA 4412 zero-lift angle (thin-airfoil theory: −4.15°)'
+- value: +12%
+  label: lift slope against Ladson’s NACA 0012 measurements, as expected of an inviscid solver
+- value: '4'
+  label: 'sections: NACA 0012, NACA 4412, RAE 2822, Eppler E387'
+links:
+  repo: https://github.com/iamrezabarzegar/Airfoil-PINN
+  report: https://github.com/iamrezabarzegar/Airfoil-PINN/blob/main/docs/Airfoil-PINN%20-%20Project%20Report.pdf
+  lab: /lab/airfoil/
+cover:
+  src: ../../assets/projects/airfoil-pinn/workspace.png
+  alt: Workspace for NACA 4412 at 4 degrees and Re = 3.0 × 10⁶
+sections:
+- heading: What is computed
+  body: |-
+    Lift, quarter-chord moment, surface pressure and the field come from a Hess–Smith panel method: constant-strength sources on every panel, one shared vortex strength and the Kutta condition at the trailing edge. The operating point uses 130 panels; the field (a 208 × 124 grid) and the polar use 90 and run in a Web Worker so the sliders stay responsive. Drag, stall, separation and the uncertainty bands come from engineering correlations (turbulent flat-plate friction with Hoerner's form factor, a logistic attached fraction with the Kirchhoff lift factor) that are hand-set, not fitted to data, and the app labels them as such.
+
+    $$C_L = \frac{2\Gamma}{U_\infty c}, \qquad C_p = 1 - \left(\frac{V_t}{U_\infty}\right)^2$$
+- heading: How I checked it
+  body: Against the exact Joukowski solution the solver under-predicts lift by 2.4% at 130 panels, and the error falls as the panels are refined. For NACA 4412 it gives a zero-lift angle of −4.30°, against −4.15° from thin-airfoil theory. Against Ladson's NACA 0012 measurements (NASA TM-4074, $Re$ = 5.97 × 10⁶) the lift slope is 12% high, the drag at zero lift 27% high and the drag near stall several times too high. The field and surface pressure are inviscid at every angle, so they never show separation.
+- heading: Interface
+  body: Three screens (language and theme, section choice, workspace), four sections with a reader that explains each one, angle of attack from −12° to 22°, Reynolds number on a log slider, a comparison mode for two sections, CSV and PNG export, and a full Persian interface with right-to-left layout and Persian digits. The [Lab](/lab/airfoil/) on this site reuses the solver core with an exact-solution check built in.
+figures:
+- src: ../../assets/projects/airfoil-pinn/velocity-field-12deg.png
+  alt: Workspace for NACA 4412 at 12 degrees with the velocity field and moving particles; lift coefficient 1.808 and a warning that stall is 2.5 degrees away
+  caption: 'NACA 4412 at 12° and $Re$ = 3.0 × 10⁶: velocity field with particles; the app reports $C_L$ = 1.808 and 2.5° left before its predicted stall.'
+  after: 0
+- src: ../../assets/projects/airfoil-pinn/persian-light-workspace.png
+  alt: Persian interface in the light theme, right to left, showing the workspace for Eppler E387 with Persian digits
+  caption: The Persian interface in the light theme, laid out right to left with Persian digits (Eppler E387 at 6°).
+  after: 2
+limitations:
+- 'No neural network yet: the PINN, its training data and the kiosk described in the proposal are not built.'
+- The drag and stall model is hand-set and rises far too early near stall.
+- The solver is incompressible; RAE 2822 is a transonic section and the app shows nothing transonic.
+related:
+- heated-cylinder-wake-pinn
+- crystallologic

@@ -1,0 +1,77 @@
+title: 'Rankine Lab: Interactive Steam-Cycle Simulator'
+short: Rankine Lab
+summary: 'A Streamlit and CoolProp teaching tool for the simple Rankine cycle: five sliders, a T–s diagram and component exergy losses. With ideal components it reproduces Çengel and Boles’ worked examples to the printed digit.'
+section: engineering
+group: Course project · Thermodynamics I
+instructor: Hossein Pakzad
+categories:
+- thermal
+- tools
+- software
+period: Feb 2026 – May 2026
+sort: 2026-02
+status: Complete
+stack:
+- Python
+- Streamlit
+- CoolProp (IAPWS-95)
+- Plotly
+result:
+  value: 33.44%
+  label: Thermal efficiency at 80 bar, 500 °C, 0.10 bar and 85% component efficiencies
+facts:
+- value: 4 of 4
+  label: textbook examples reproduced to the printed digit
+- value: 0.002 points
+  label: largest efficiency difference from an IAPWS-IF97 calculation
+links:
+  repo: https://github.com/iamrezabarzegar/Rankine-Lab
+  report: https://github.com/iamrezabarzegar/Rankine-Lab/blob/main/docs/Rankine%20Lab%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/rankine-lab/app-default-settings.png
+  alt: 'Rankine Lab at the default settings: control panel on the left, T-s diagram, efficiency, net work, heat input and the property table on the right'
+sections:
+- heading: Model
+  body: |-
+    Four states of the simple cycle, with the pump and turbine described by isentropic efficiencies and water properties from CoolProp:
+
+    $$w_p = \frac{h_{2s} - h_1}{\eta_p}, \qquad w_t = \eta_t\,(h_3 - h_{4s}), \qquad \eta_{th} = \frac{w_t - w_p}{h_3 - h_2}$$
+- heading: Verification
+  body: 'With both efficiencies at 100%, the engine reproduces the ideal cycles of Examples 10-1 and 10-3 of Çengel and Boles: every enthalpy within 0.11 kJ/kg and every efficiency to the last printed digit.'
+  table:
+    head:
+    - Example
+    - Conditions
+    - Book
+    - Rankine Lab
+    rows:
+    - - 10-1
+      - 30 bar, 350 °C, 0.75 bar
+      - 26.0%
+      - 26.02%
+    - - 10-3(a)
+      - 30 bar, 350 °C, 0.10 bar
+      - 33.4%
+      - 33.44%
+    - - 10-3(b)
+      - 30 bar, 600 °C, 0.10 bar
+      - 37.3%
+      - 37.26%
+    - - 10-3(c)
+      - 150 bar, 600 °C, 0.10 bar
+      - 43.0%
+      - 43.03%
+    numeric:
+    - 2
+    - 3
+figures:
+- src: ../../assets/projects/rankine-lab/efficiency-parameter-study.png
+  alt: Thermal efficiency computed by the engine against boiler pressure, condenser pressure, turbine inlet temperature and turbine efficiency
+  caption: Thermal efficiency against each slider, the others at their defaults.
+  after: 1
+limitations:
+- 'Simple cycle only: no reheat, regeneration or pressure losses.'
+- The exergy chart uses a fixed 1200 K source and a 290 K sink below the 298.15 K dead state, and its axis label says W/kg where the values are J/kg.
+related:
+- thermodynamics-portfolio
+- geothermal-orc

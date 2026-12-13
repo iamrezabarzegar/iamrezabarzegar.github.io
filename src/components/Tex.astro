@@ -1,0 +1,15 @@
+---
+import { tex } from '../lib/rich';
+interface Props {
+  expr: string;
+  display?: boolean;
+  label?: string;
+}
+const { expr, display = false, label } = Astro.props;
+const html = tex(expr, display);
+---
+{display ? (
+  <div class="math-block" role={label ? 'group' : undefined} aria-label={label} set:html={html} />
+) : (
+  <span set:html={html} />
+)}

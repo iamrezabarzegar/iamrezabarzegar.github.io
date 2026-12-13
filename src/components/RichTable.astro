@@ -1,0 +1,35 @@
+---
+import { inline } from '../lib/rich';
+interface Props {
+  head: string[];
+  rows: string[][];
+  caption?: string;
+  numeric?: number[];
+}
+const { head, rows, caption, numeric = [] } = Astro.props;
+const cls = (i: number) => (numeric.includes(i) ? 'r' : undefined);
+---
+<div class="table-wrap">
+  <table class="data-table">
+    {caption && <caption set:html={inline(caption)} />}
+    <thead>
+      <tr>{head.map((h, i) => <th scope="col" class={cls(i)} set:html={inline(h)} />)}</tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>{r.map((c, i) => (i === 0 ? <th scope="row" set:html={inline(c)} /> : <td class={cls(i)} set:html={inline(c)} />))}</tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  tbody th {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text);
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,32 @@
+title: House-Price Analysis and Prediction
+short: House-price analysis
+summary: A pandas and scikit-learn workflow with feature engineering, interquartile-range outlier filtering and a 100-tree Random Forest. Reviewing it in 2026 I found that its evaluation lets the test rows shape the preprocessing, so I documented the leaks instead of quoting scores.
+section: projects
+group: Personal project
+categories:
+- software
+period: Sep 2025
+sort: 2025-09
+status: Complete · evaluation leak documented
+stack:
+- Python
+- pandas
+- scikit-learn
+- Seaborn
+result:
+  value: No score quoted
+  label: The archived scores cannot be reproduced and the evaluation leaks test information
+links:
+  repo: https://github.com/iamrezabarzegar/House-Price-Analysis-Prediction
+  report: https://github.com/iamrezabarzegar/House-Price-Analysis-Prediction/blob/main/docs/House%20Price%20Analysis%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/house-price-analysis/archived-actual-vs-predicted.png
+  alt: Actual against predicted price for the test rows of the archived run, with the equality line dashed; points spread out above about 4 × 10^9
+sections:
+- heading: What it does, and what is wrong with it
+  body: The workflow cleans a listings table, fills missing values with column medians, builds an amenity score and a price per area, filters each numeric column to within 1.5 interquartile ranges of its quartiles, one-hot encodes the address and trains a Random Forest on a random 80/20 split. The filtering and the median filling run on the whole table before the split, so the test rows shape the preprocessing the model is evaluated with. The input file and the printed scores of the original run were not kept, so I quote no error or $R^2$; the figure shows only the archived chart.
+limitations:
+- The original data and scores are not in the repository, so the archived run cannot be reproduced or scored.
+- Units of price and area are not recorded in the dataset.
+related:
+- steel-grain-size-unet

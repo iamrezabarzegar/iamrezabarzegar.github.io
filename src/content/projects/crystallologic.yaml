@@ -1,0 +1,59 @@
+title: 'CrystalloLogic: Interactive Crystal and Materials Simulator'
+short: CrystalloLogic
+summary: 'A React and Three.js simulator for a Materials Science course: FCC, BCC, HCP and BCT lattices with Miller planes, Schmid-law slip, strengthening, stress–strain and fatigue, diffusion and a Cu–Ni phase diagram, all driven by one shared model state. A re-audit in December 2026 found and fixed eight errors.'
+section: engineering
+group: Course project · Materials Science
+instructor: M.R. Movahhedy
+categories:
+- software
+- tools
+period: Feb 2026
+sort: 2026-02
+status: Complete · re-audited
+stack:
+- React
+- Three.js
+- React Three Fiber
+- Zustand
+- Vite
+result:
+  value: 1,649 + 99,452
+  label: Points inside and outside the Cu–Ni lens classified correctly on a 1 K, 1% scan
+facts:
+- value: '4'
+  label: 'lattice generators: FCC, BCC, HCP, BCT'
+- value: '8'
+  label: errors found and fixed in the December 2026 re-audit
+- value: 184 MPa
+  label: first slipping load of the default FCC example, as computed
+links:
+  repo: https://github.com/iamrezabarzegar/crystal
+  report: https://github.com/iamrezabarzegar/crystal/blob/main/docs/CrystalloLogic%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/crystallologic/fcc-slip-at-368-mpa.png
+  alt: CrystalloLogic with an FCC lattice slipping on the (111) plane at 368 MPa, the diagnostics panel on the left, the stress-strain chart at the bottom and the control panel on the right
+sections:
+- heading: Model
+  body: |-
+    The resolved shear stress on the selected slip system is compared with a threshold that includes grain size (Hall–Petch), solute and work hardening:
+
+    $$\tau = \sigma\,m, \qquad \tau_c = \left(50 + \frac{120}{\sqrt{14 - g}} + 25\sqrt{C} + 150\,p^{1/2}\right)\left(1 - \frac{T}{1800}\right)\ \text{MPa}$$
+
+    Diffusion follows an Arrhenius diffusivity, fatigue life a semi-logarithmic S–N line between an ultimate and an endurance limit, and the Cu–Ni lens the lever rule between liquidus and solidus. The coefficients are teaching values, not fits to a material.
+- heading: Re-audit
+  body: 'A review of the code in December 2026 found eight errors, and I fixed all of them: the phase readout inside the two-phase lens (points between the curves were reported as solid), a tilted HCP Miller-plane normal, the S–N guide line and marker colors, the preset index after a structure switch, preset buttons that were all drawn as selected, a fatigue restart that kept the failed sample''s plastic strain, a strength that turned negative above 1800 K, and the threshold and tracer labels. After the fix every one of 1,649 points strictly inside the lens on a 1 K, 1% scan reports the lever-rule fractions, and all 99,452 points outside report the right single phase.'
+figures:
+- src: ../../assets/projects/crystallologic/cu-ni-phase-readout-50ni-1543k.png
+  alt: 'Cu-Ni phase diagram panel at 50 percent nickel and 1543 K: the point lies between the liquidus and solidus, and the readout says MIXED with 50.0 percent liquid'
+  caption: 'After the fix: at 50% Ni and 1543 K the tie line runs from 46.6% to 53.4% Ni and the panel reports 50.0% liquid, as the lever rule gives.'
+  after: 1
+- src: ../../assets/projects/crystallologic/fatigue-life-model-and-runs.png
+  alt: S-N plot of the life model, which the app’s guide line now follows, with three recorded failures at 100, 70 and 40 MPa on the curve
+  caption: Life model and guide line, redrawn from the code, with three failures recorded in the app.
+  after: 1
+limitations:
+- Teaching coefficients, not material fits. Deformation advances per animation frame, so the curve depends on how fast the load changes.
+- No automated tests; checked by lint, build and scripted checks of the model state.
+related:
+- airfoil-pinn
+- steel-grain-size-unet

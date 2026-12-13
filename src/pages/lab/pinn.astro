@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import LabShell from '../../components/LabShell.astro';
+import Tex from '../../components/Tex.astro';
+import PinnLab from '../../islands/PinnLab.tsx';
+---
+<Base title="A PINN, trained live" description="Train a small physics-informed neural network in the browser on du/dt = cos(2πt) from the equation alone, and see why a small residual does not guarantee a small error.">
+  <LabShell title="A physics-informed network, trained live" short="PINN" kicker="Scientific machine learning">
+    <p slot="intro">
+      The first problem of my <a href="/research/pinns-ode-and-pipe-flow/">PINN course project</a>, rebuilt to train in your browser.
+      Nothing is precomputed: every curve below comes from training the network on your device.
+    </p>
+    <div class="island-slot"><PinnLab client:only="react" /></div>
+    <div slot="notes">
+      <h2>Model</h2>
+      <div class="prose">
+        <p>The network <Tex expr={String.raw`\hat u(t;\theta)`} /> is trained on the equation and the initial condition only:</p>
+        <Tex display expr={String.raw`\mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N}\left(\frac{d\hat u}{dt}(t_i) - \cos 2\pi t_i\right)^2 + w\left(\hat u(0) - 1\right)^2`} />
+        <p>
+          The derivative <Tex expr={String.raw`d\hat u/dt`} /> is carried through the network exactly in forward mode, and the gradient of the loss
+          with respect to every weight is computed in reverse mode through both the value and the derivative. The site's tests compare
+          those gradients with finite differences.
+        </p>
+      </div>
+    </div>
+    <div slot="notes">
+      <h2>What to look for</h2>
+      <div class="prose">
+        <p>
+          With SGD the loss sits on a plateau first. The constant guess <Tex expr={String.raw`u = 1`} /> explains its level: it satisfies the initial
+          condition and leaves the residual <Tex expr={String.raw`-\cos 2\pi t`} />, whose mean square over <Tex expr={String.raw`N`} /> equally spaced points is
+          <Tex expr={String.raw`\tfrac12 + \tfrac{1}{2N}`} />. A small initial-condition weight lets the solution drift by a constant that the residual
+          cannot see, and fewer collocation points leave the network free between them. In each case the true error, which the training
+          never sees, tells you more than the loss.
+        </p>
+      </div>
+    </div>
+  </LabShell>
+</Base>

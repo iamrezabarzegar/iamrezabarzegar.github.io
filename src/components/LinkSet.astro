@@ -1,0 +1,47 @@
+---
+interface Props {
+  links: { repo?: string; report?: string; demo?: string; lab?: string };
+  compact?: boolean;
+}
+const { links, compact = false } = Astro.props;
+const items = [
+  links.repo && { href: links.repo, label: 'Code', ext: true },
+  links.report && { href: links.report, label: 'Report (PDF)', ext: true },
+  links.demo && { href: links.demo, label: 'Live demo', ext: /^https?:/.test(links.demo) },
+  links.lab && { href: links.lab, label: 'Try it in the Lab', ext: false },
+].filter(Boolean) as { href: string; label: string; ext: boolean }[];
+---
+{items.length > 0 && (
+  <ul class:list={['linkset', { compact }]}>
+    {items.map((i) => (
+      <li><a class:list={[{ ext: i.ext, btn: !compact }]} href={i.href}>{i.label}</a></li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .linkset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .linkset.compact {
+    gap: 0.25rem 1.1rem;
+    font-size: 0.875rem;
+  }
+
+  .linkset.compact a {
+    text-decoration: none;
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+  }
+
+  .linkset.compact a:hover {
+    text-decoration: underline;
+  }
+</style>

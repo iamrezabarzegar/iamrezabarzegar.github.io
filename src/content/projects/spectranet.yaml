@@ -1,0 +1,94 @@
+title: 'SpectraNet: Physics-Informed Multi-Gas Optical Sensing'
+short: 'SpectraNet: multi-gas optical sensing'
+summary: A simulator-to-console demonstration of camera-based emission sensing. A radiative-transfer simulator renders 8-band infrared frames of eight gases, a 493K-parameter CNN with a physics-decoded unmixing stage predicts presence, concentration and uncertainty, and a FastAPI service streams the results to a React operator console.
+section: research
+group: Independent project
+categories:
+- sciml
+- software
+period: Aug 2026
+sort: 2026-08
+status: Complete demo · simulated data only
+featured: 4
+stack:
+- Python
+- NumPy
+- PyTorch
+- FastAPI
+- SQLite
+- React 19
+- TypeScript
+- Vite
+result:
+  value: F1 0.262 → 0.932
+  label: Held-out chamber conditions, single band to multiband multitask (simulated data)
+facts:
+- value: 20,200
+  label: simulated frames from 8,000 conditions
+- value: 0.258 → 0.762
+  label: F1 on 858 held-out plume frames after adding representative scenes
+- value: '0.475'
+  label: F1 on 220 blind mixtures outside the recipe book
+- value: 493,441
+  label: network parameters
+links:
+  repo: https://github.com/iamrezabarzegar/Gas-CNN
+  report: https://github.com/iamrezabarzegar/Gas-CNN/blob/main/docs/SpectraNet%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/spectranet/live-view.png
+  alt: Live view of the operator console in the nominal scenario
+sections:
+- heading: Problem
+  body: Infrared cameras can see gases that absorb at particular wavelengths, but a single band confuses gases with each other and with temperature contrast. I wanted to know how much a multiband camera and a network that knows the absorption physics could recover, and how badly that transfers from a calibration chamber to a plume. The simulator models a chamber (four background coupons, path lengths from 0.25 to 2 m, thermal contrasts from −18 to +65 K) and a buoyant stack plume through the same Beer–Lambert and Planck model and an uncooled-camera noise model, for CO, CO₂, NO, NO₂, SO₂, CH₄, NH₃ and H₂S. The absorption coefficients are hand-set effective values, not spectroscopic data.
+- heading: Model and evaluation
+  body: A condition-wise split keeps every held-out condition unseen during training. Five stages build up from a single-band detector to the plume-adapted model the service uses; the network's unmixing stage decodes the eight optical-depth channels with the absorption model before predicting presence, concentration and an uncertainty for each gas.
+  table:
+    head:
+    - Test
+    - Frames
+    - Mean F1
+    - Relative error
+    rows:
+    - - Held-out chamber, single band (stage A)
+      - 5,344
+      - '0.262'
+      - n/a
+    - - Held-out chamber, final model (stage E)
+      - 5,344
+      - '0.932'
+      - 69%
+    - - Held-out plume, chamber-only model (stage D)
+      - '858'
+      - '0.258'
+      - 95%
+    - - Held-out plume, final model (stage E)
+      - '858'
+      - '0.762'
+      - 46%
+    - - Blind mixtures outside the recipe book
+      - '220'
+      - '0.475'
+      - 82%
+    caption: From the saved run of 14 August 2026. Mean F1 is averaged over the eight gases; relative error is the mean absolute error divided by the true value where the gas is present.
+    numeric:
+    - 1
+    - 2
+    - 3
+- heading: Service and console
+  body: 'A FastAPI service runs the model on a simulated plume and streams results over REST and a WebSocket at 8 Hz: a per-gas spatial map, an out-of-distribution score and the true plume-core concentration for comparison. Roles (viewer, operator, engineer, admin) are checked by the server on every route, passwords are hashed with bcrypt, access tokens last 30 minutes and refresh tokens sit in an httpOnly cookie. The React console covers live view, trends, alerts, diagnostics, a calibration lab, the training report and an audit log. A scenario switcher drives nine operating states, from nominal combustion to near-zero thermal contrast. The 90 days of history on the trends pages come from seeded formulas, not from the network, and the console says so.'
+figures:
+- src: ../../assets/projects/spectranet/calibration-lab.png
+  alt: 'Calibration lab: the model against the known truth, and the eight optical-depth channels it receives'
+  caption: 'Calibration lab: the model’s estimates against the known truth, with the eight optical-depth channels it receives.'
+  after: 1
+- src: ../../assets/projects/spectranet/model-studio.png
+  alt: 'Model studio: the training and evaluation report of the saved run, with 493 thousand parameters, 20,200 calibration frames, held-out F1 of 93.2 percent and blind-test F1 of 47.5 percent'
+  caption: Model studio, which shows the training report of the saved run. Screens from a fresh database seeded with fictional sites and people.
+  after: 2
+limitations:
+- Simulated data only, with hand-set absorption coefficients. Accuracy on a real sensor is untested.
+- 'Concentration estimates are rough: 69% mean relative error on held-out chamber conditions, and H₂S is weak in every test.'
+- Each training stage was run once with one seed.
+related:
+- pinnsight
+- heated-cylinder-wake-pinn

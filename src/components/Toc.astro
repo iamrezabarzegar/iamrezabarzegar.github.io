@@ -1,0 +1,46 @@
+---
+interface Props {
+  items: { id: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+<nav class="toc no-print" aria-label="On this page">
+  <p class="meta">On this page</p>
+  <ol>
+    {items.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}
+  </ol>
+</nav>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+    border-left: 1px solid var(--border);
+  }
+
+  a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    color: var(--text-2);
+    text-decoration: none;
+    font-size: 0.875rem;
+  }
+
+  a:hover {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  @media (min-width: 1040px) {
+    .toc {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+</style>

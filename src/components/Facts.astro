@@ -1,0 +1,47 @@
+---
+import Rich from './Rich.astro';
+interface Props {
+  items: { value: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+{items.length > 0 && (
+  <dl class="facts">
+    {items.map((f) => (
+      <div class="fact">
+        <dt><Rich text={f.label} inline /></dt>
+        <dd class="num"><Rich text={f.value} inline /></dd>
+      </div>
+    ))}
+  </dl>
+)}
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .fact {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.3rem;
+    padding: 1rem 1.25rem 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  dt {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+</style>

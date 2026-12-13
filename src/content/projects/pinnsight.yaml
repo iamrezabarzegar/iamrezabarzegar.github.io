@@ -1,0 +1,68 @@
+title: 'pinnsight: Training Diagnostics for Physics-Informed Neural Networks'
+short: 'pinnsight: PINN training diagnostics'
+summary: 'An open-source diagnostics layer designed to sit beside existing PINN code and detect four training failures: loss imbalance, gradient conflict, spectral bias and causality violation. Version 0.0.1 implements only the framework-agnostic foundation; the diagnostics are planned.'
+section: research
+group: Open source · author
+categories:
+- sciml
+- open-source
+period: Jun 2026 – present
+sort: 2026-06
+status: Pre-release v0.0.1
+featured: 6
+stack:
+- Python
+- typing.Protocol
+- setuptools
+- GitHub Actions
+- pytest
+- ruff
+result:
+  value: v0.0.1
+  label: Backend protocol and framework detection; diagnostics and reports are on the roadmap
+facts:
+- value: '5'
+  label: operations in the backend protocol
+- value: 3.10 – 3.12
+  label: Python versions in continuous integration
+- value: Apache-2.0
+  label: license
+links:
+  repo: https://github.com/iamrezabarzegar/pinnsight
+  report: https://github.com/iamrezabarzegar/pinnsight/blob/main/docs/pinnsight%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/pinnsight/backend-detection-and-protocol.png
+  alt: 'Diagram of pinnsight 0.0.1: a model object goes into detect_backend(), which returns a label or raises an exception; below it, the Backend protocol with five operations, none backed by a concrete adapter'
+sections:
+- heading: Why
+  body: 'A PINN minimizes a composite loss, for example a PDE residual plus boundary and initial-condition terms. The total can be small while the gradients of its terms differ by orders of magnitude, networks learn high-frequency components slowly, and time-dependent problems can be solved out of causal order. Every diagnostic for these failures needs the same few quantities from the framework: gradients, Jacobians and curvature. So I started with one interface for those quantities, meant to sit between the diagnostics and PyTorch or JAX, so that each diagnostic is written once.'
+- heading: What version 0.0.1 contains
+  body: |-
+    A runtime-checkable `Backend` protocol with five operations and a `detect_backend()` helper. Nothing in this version computes with the protocol yet.
+
+    $$g = \nabla_\theta L, \qquad J_{ij} = \frac{\partial f(x_i;\theta)}{\partial \theta_j}, \qquad Hv = \left(\nabla^2_\theta L\right) v$$
+  table:
+    head:
+    - Operation
+    - Intended result
+    rows:
+    - - '`grad(scalar, params)`'
+      - the gradient, flattened to one vector
+    - - '`jacobian(fn, x, params)`'
+      - per-sample Jacobian, for the empirical neural tangent kernel
+    - - '`hvp(scalar, params, v)`'
+      - Hessian-vector product
+    - - '`flatten(params)`'
+      - all parameters as one vector
+    - - '`to_numpy(x)`'
+      - a detached NumPy array from either framework
+    caption: The five operations of the Backend protocol.
+- heading: Engineering
+  body: Packaging with setuptools, a citation file and GitHub Actions continuous integration on Python 3.10, 3.11 and 3.12 that installs the package, runs the tests and runs the linter. I recorded how detection behaves on edge cases in three environments (neither library, JAX discoverable, both installed), including the inputs where the JAX branch's shape heuristic misfires.
+limitations:
+- No differentiation is implemented; concrete backend operations, training hooks and diagnostic reports are on the roadmap.
+- 'JAX detection depends on the shape of a tuple: an empty tuple raises IndexError instead of ValueError when JAX is discoverable.'
+- The test suite covers only the version string; the detection results come from my own runs.
+related:
+- heated-cylinder-wake-pinn
+- pinns-ode-and-pipe-flow

@@ -1,0 +1,330 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { allProjects, projectHref } from '../../lib/projects';
+import { CATEGORIES } from '../../content.config';
+import { inline, plain } from '../../lib/rich';
+
+const list = await allProjects();
+const cats = Object.entries(CATEGORIES) as [keyof typeof CATEGORIES, string][];
+const count = (c: string) => list.filter((p) => (p.data.categories as string[]).includes(c)).length;
+---
+<Base title="Project archive" description="All projects by Reza Barzegar, filterable by field: scientific research, scientific machine learning, CFD and fluid mechanics, thermal and energy engineering, full-stack software, robotics, open source and engineering tools.">
+  <section class="wrap page-head">
+    <SectionHead level={1} kicker="Projects" title="Project archive">
+      <p>
+        Everything in one list: lab research, independent work, course projects, client platforms and personal software. Every public
+        repository has a README and a full report; private work is described without its code.
+      </p>
+    </SectionHead>
+  </section>
+
+  <section class="wrap archive" aria-label="Archive" data-archive>
+    <div class="controls no-print" role="search">
+      <div class="search">
+        <label for="q" class="meta">Search</label>
+        <input id="q" type="search" placeholder="Title, method or tool" autocomplete="off" data-q />
+      </div>
+      <div class="sort">
+        <label for="sort" class="meta">Sort</label>
+        <select id="sort" data-sort>
+          <option value="new">Newest first</option>
+          <option value="old">Oldest first</option>
+          <option value="az">Title A to Z</option>
+        </select>
+      </div>
+      <fieldset class="filters">
+        <legend class="meta">Field</legend>
+        <button type="button" aria-pressed="true" data-cat="all">All <span>{list.length}</span></button>
+        {cats.map(([k, label]) => (
+          <button type="button" aria-pressed="false" data-cat={k}>{label} <span>{count(k)}</span></button>
+        ))}
+      </fieldset>
+    </div>
+    <p class="status meta" aria-live="polite" data-status>{list.length} projects</p>
+    <ul class="rows" data-rows>
+      {list.map((p) => (
+        <li
+          class="row"
+          data-cats={p.data.categories.join(' ')}
+          data-sort={p.data.sort}
+          data-title={plain(p.data.title).toLowerCase()}
+          data-text={[plain(p.data.title), plain(p.data.summary), p.data.stack.join(' '), p.data.group].join(' ').toLowerCase()}
+        >
+          <div class="r-meta meta">
+            <span>{p.data.period}</span>
+            <span>{p.data.status}</span>
+          </div>
+          <div class="r-main">
+            <h2 class="r-title"><a href={projectHref(p)} set:html={inline(p.data.title)} /></h2>
+            <p class="r-sum" set:html={inline(p.data.summary)} />
+            <p class="r-group meta">{p.data.group}{p.data.stack.length > 0 && ` · ${p.data.stack.slice(0, 4).join(', ')}`}</p>
+          </div>
+          <div class="r-side">
+            {p.data.result && (
+              <p class="r-res"><span class="num" set:html={inline(p.data.result.value)} /><span class="lab" set:html={inline(p.data.result.label)} /></p>
+            )}
+            <p class="r-links">
+              {p.data.links.repo && <a class="ext" href={p.data.links.repo}>Code</a>}
+              {p.data.links.report && <a class="ext" href={p.data.links.report}>Report</a>}
+              {p.data.links.lab && <a href={p.data.links.lab}>Lab</a>}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="empty" hidden data-empty>No project matches that search. <button type="button" class="btn" data-reset>Clear filters</button></p>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-archive]');
+  if (root) {
+    const rows = [...root.querySelectorAll<HTMLLIElement>('[data-rows] > li')];
+    const list = root.querySelector<HTMLUListElement>('[data-rows]')!;
+    const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+    const sort = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+    const params = new URLSearchParams(location.search);
+    let cat = params.get('field') ?? 'all';
+    q.value = params.get('q') ?? '';
+
+    const apply = () => {
+      const terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const r of rows) {
+        const okCat = cat === 'all' || (r.dataset.cats ?? '').split(' ').includes(cat);
+        const okQ = terms.every((t) => (r.dataset.text ?? '').includes(t));
+        r.hidden = !(okCat && okQ);
+        if (!r.hidden) shown++;
+      }
+      const s = sort.value;
+      const sorted = [...rows].sort((a, b) =>
+        s === 'az'
+          ? (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '')
+          : s === 'old'
+            ? (a.dataset.sort ?? '').localeCompare(b.dataset.sort ?? '')
+            : (b.dataset.sort ?? '').localeCompare(a.dataset.sort ?? ''),
+      );
+      list.append(...sorted);
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+      status.textContent = `${shown} ${shown === 1 ? 'project' : 'projects'}`;
+      empty.hidden = shown > 0;
+      const next = new URLSearchParams();
+      if (cat !== 'all') next.set('field', cat);
+      if (q.value.trim()) next.set('q', q.value.trim());
+      const url = `${location.pathname}${next.toString() ? `?${next}` : ''}`;
+      history.replaceState(null, '', url);
+    };
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        cat = b.dataset.cat ?? 'all';
+        apply();
+      }),
+    );
+    q.addEventListener('input', apply);
+    sort.addEventListener('change', apply);
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      cat = 'all';
+      q.value = '';
+      apply();
+      q.focus();
+    });
+    apply();
+  }
+</script>
+
+<style>
+  .page-head {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .page-head :global(.sh-title) {
+    font-size: var(--step-4);
+  }
+
+  .archive {
+    padding-bottom: var(--space-9);
+  }
+
+  .controls {
+    display: grid;
+    gap: 1rem 1.5rem;
+    grid-template-columns: 1fr;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .search,
+  .sort {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  input,
+  select {
+    min-height: 44px;
+    padding: 0 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+
+  input:focus-visible,
+  select:focus-visible {
+    border-color: var(--accent);
+  }
+
+  .filters {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .filters legend {
+    margin-bottom: 0.45rem;
+  }
+
+  .filters button {
+    min-height: 36px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-2);
+    font: 500 0.8125rem var(--font-body);
+    cursor: pointer;
+  }
+
+  .filters button span {
+    font-family: var(--font-mono);
+    color: var(--muted);
+    margin-left: 0.25rem;
+  }
+
+  .filters button[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .filters button[aria-pressed='true'] span {
+    color: var(--on-accent);
+  }
+
+  .status {
+    padding: 0.5rem 0 1rem;
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .row {
+    display: grid;
+    gap: 0.6rem 2rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .row[hidden] {
+    display: none;
+  }
+
+  .r-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+  }
+
+  .r-title {
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  .r-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .r-title a:hover {
+    color: var(--accent);
+  }
+
+  .r-sum {
+    margin-top: 0.4rem;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    max-width: 70ch;
+  }
+
+  .r-group {
+    margin-top: 0.5rem;
+  }
+
+  .r-side {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+
+  .r-res {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .lab {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .r-links {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .r-links a {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .empty {
+    padding: 2rem 0;
+    color: var(--text-2);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  @media (min-width: 720px) {
+    .controls {
+      grid-template-columns: minmax(0, 1fr) 14rem;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .row {
+      grid-template-columns: 10rem minmax(0, 1fr) 15rem;
+    }
+
+    .r-meta {
+      flex-direction: column;
+    }
+  }
+</style>

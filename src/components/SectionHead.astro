@@ -1,0 +1,32 @@
+---
+interface Props {
+  idx?: string;
+  kicker: string;
+  title: string;
+  id?: string;
+  level?: 1 | 2;
+}
+const { idx, kicker, title, id, level = 2 } = Astro.props;
+const Tag = level === 1 ? 'h1' : 'h2';
+---
+<header class="sh">
+  <p class="kicker">{idx && <span class="idx">{idx}</span>}<span>{kicker}</span></p>
+  <Tag id={id} class="sh-title">{title}</Tag>
+  {Astro.slots.has('default') && <div class="lede sh-lede"><slot /></div>}
+</header>
+
+<style>
+  .sh {
+    display: grid;
+    gap: 0.9rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .sh-title {
+    max-width: 22ch;
+  }
+
+  .sh-lede {
+    margin-top: 0.25rem;
+  }
+</style>
