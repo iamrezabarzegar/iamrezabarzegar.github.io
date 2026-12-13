@@ -39,8 +39,12 @@ Astro 7.5.1 and Playwright 1.66.0 (Chromium, Firefox and WebKit). Commands are i
 - Theme toggle and persistence, mobile menu with Escape, skip link, archive filters and search (with URL state), the hero's angle-of-attack control, and the three Lab demonstrations (the airfoil error against the exact solution stays below 3%; the PINN finishes training; the droplet run conserves mass to round-off and never raises the free energy).
 - axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules on 16 pages, in both themes and at both viewport sizes: no violations.
 
-Manual checks: keyboard-only navigation through the header, the archive filters and each Lab control; visible focus on every control;
-200% zoom on the home page and a case study; reduced-motion mode (the hero shows static timelines and does not animate).
+Layout and keyboard (`node scripts/layout-check.mjs`, Chromium): no horizontal overflow on any of the 38 pages at 320, 375, 390,
+720, 768, 1024, 1440, 1920 and 2560 px wide (720 px is the 1440 px layout at 200% zoom). A Tab walkthrough of seven pages (home,
+archive, a research case study, the three Lab pages and the CV) reached 333 focus stops, each with a visible focus indicator. The first
+run of this check found horizontal overflow on case-study and Lab pages on phones, caused by grid tracks that grew to their widest
+child; that was fixed before the results above. Screenshots taken with reduced motion show the hero's static timelines and no
+animation.
 
 ## Performance (Lighthouse 13.8.0, lab data)
 

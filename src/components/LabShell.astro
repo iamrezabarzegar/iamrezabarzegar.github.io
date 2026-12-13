@@ -43,6 +43,7 @@ const { title, short, kicker } = Astro.props;
 
   .lab-notes {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem 3rem;
     margin-top: var(--space-8);
     padding-top: 2rem;
@@ -56,7 +57,7 @@ const { title, short, kicker } = Astro.props;
 
   @media (min-width: 900px) {
     .lab-notes {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
   }
 </style>

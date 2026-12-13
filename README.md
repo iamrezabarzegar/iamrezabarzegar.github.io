@@ -25,6 +25,7 @@ the browser.
 | `npm test` | Unit tests of the numerical code against exact and independent results. |
 | `npm run test:e2e` | Browser tests on the built site (Chromium, Firefox, WebKit; desktop and mobile). Run `npx playwright install` once first. |
 | `npm run links` | Checks every external link in `dist/` (needs network). |
+| `npm run layout` | Horizontal-overflow check at nine widths and a keyboard focus walkthrough (needs the local server below). |
 | `npm run verify` | Everything above except the link check, in order. |
 
 `node scripts/serve-pages.mjs` serves `dist/` the way GitHub Pages does (trailing-slash redirects, `404.html` with status 404);

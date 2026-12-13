@@ -193,6 +193,33 @@ hr {
   margin: var(--space-7) 0;
 }
 
+/* Single-column grids must not grow to their widest child's min-content width on small screens.
+   Wider layouts set their own columns in component styles, which take precedence. */
+.cs-head,
+.cs-body,
+.rh,
+.art-body,
+.art-split,
+.hero-grid,
+.hero-text,
+.lab-app,
+.lab-grid-2,
+.flag-grid,
+.study,
+.pf,
+.w-row,
+.prow,
+.row,
+.themes,
+.labs,
+.demos,
+.demo,
+.c-grid,
+.cv-head,
+.item {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .wrap {
   width: 100%;
   max-width: var(--wrap);
