@@ -65,10 +65,18 @@ sections:
       - Python port, converged solution
       - Off equilibrium from 190 °C; plateau from clipping
 figures:
+- src: ../../assets/projects/thermodynamics-portfolio/reheat-efficiency-vs-pressure.png
+  alt: Thermal efficiency of the ideal reheat cycle against reheat pressure, EES points and CoolProp curve
+  caption: 'Reheat Rankine cycle: thermal efficiency against reheat pressure, EES points against the CoolProp curve.'
+  after: 0
+- src: ../../assets/projects/thermodynamics-portfolio/r134a-cycle-ts-ph.png
+  alt: The base R134a cycle on T-s and P-h diagrams, redrawn from the MATLAB state points
+  caption: The base R134a refrigeration cycle on T–s and P–h diagrams, redrawn from the MATLAB state points.
+  after: 0
 - src: ../../assets/projects/thermodynamics-portfolio/reformer-results.png
   alt: 'Hydrogen yield, CO mole fraction and reformer heat load against temperature: saved MATLAB result and converged solution'
   caption: 'Methanol reformer: the saved MATLAB result against the converged equilibrium solution.'
-  after: 0
+  after: 1
 related:
 - geothermal-orc
 - rankine-lab

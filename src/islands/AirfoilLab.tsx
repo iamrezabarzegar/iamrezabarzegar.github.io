@@ -242,12 +242,12 @@ export default function AirfoilLab() {
           <span>{view === 'speed' ? '|V|/U∞ 2' : '−3'}</span>
         </div>
         <dl className="lab-readouts" style={{ marginTop: '1rem' }}>
-          <Readout label="C_L, circulation" value={sol.cl.toFixed(4)} />
-          <Readout label="C_L, pressure integration" value={point.loads.cl.toFixed(4)} />
-          <Readout label="C_m about c/4" value={point.loads.cm.toFixed(4)} />
+          <Readout label={<>Lift coefficient C<sub>L</sub>, circulation</>} value={sol.cl.toFixed(4)} />
+          <Readout label={<>C<sub>L</sub>, pressure integration</>} value={point.loads.cl.toFixed(4)} />
+          <Readout label={<>Moment coefficient C<sub>m</sub>, quarter chord</>} value={point.loads.cm.toFixed(4)} />
           {exactCl !== null ? (
             <>
-              <Readout label="C_L, exact" value={exactCl.toFixed(4)} />
+              <Readout label={<>C<sub>L</sub>, exact</>} value={exactCl.toFixed(4)} />
               <Readout label="Panel error" value={`${(100 * (err ?? 0)).toFixed(2)}%`} note={`${panels} panels`} />
             </>
           ) : (
@@ -276,7 +276,7 @@ export default function AirfoilLab() {
               title={`Inviscid lift curve of ${geom.name}`}
               colors={colors}
               xLabel="angle of attack (°)"
-              yLabel="C_L"
+              yLabel="lift coefficient"
               series={[{ label: 'panel method, inviscid', color: colors.accent, points: polar.alphas.map((a, i) => [a, polar.cl[i]]), markers: true }]}
               point={{ x: alpha, y: sol.cl, color: colors.warm }}
             />

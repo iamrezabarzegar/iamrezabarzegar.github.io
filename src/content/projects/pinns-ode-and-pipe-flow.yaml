@@ -71,6 +71,10 @@ sections:
     - 1
     - 2
 figures:
+- src: ../../assets/projects/pinns-ode-and-pipe-flow/ode-solution-vs-exact.png
+  alt: Exact solution (blue) and network prediction (red, dashed) of du/dt = cos(2πt) with u(0) = 1 on 0 ≤ t ≤ 1
+  caption: The exact solution and the trained network on 0 ≤ t ≤ 1, as saved in the course notebook.
+  after: 0
 - src: ../../assets/projects/pinns-ode-and-pipe-flow/ode-loss-history.png
   alt: Total training loss on a log scale over 3,000 epochs, flat near 0.5 until about epoch 1,500, then falling to about 0.0015
   caption: ODE training loss of the rerun. The dashed line is the loss of the constant guess $u = 1$.

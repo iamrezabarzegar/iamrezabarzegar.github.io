@@ -66,6 +66,10 @@ sections:
     numeric:
     - 2
 figures:
+- src: ../../assets/projects/vena-contracta/pathlines.png
+  alt: Pathlines from the inlet colored by velocity, with small recirculation zones in the outer corners of the step face
+  caption: Pathlines from the inlet, colored by velocity, with small recirculation zones in the corners of the step face.
+  after: 0
 - src: ../../assets/projects/vena-contracta/centerline-pressure.png
   alt: Static gauge pressure along the pipe axis with the pressure lines of both pipes extrapolated to the step
   caption: Centerline pressure with the fully developed pressure lines of both pipes extrapolated to the step.

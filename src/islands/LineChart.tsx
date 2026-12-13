@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 export interface Series {
   points: [number, number][];
@@ -25,7 +25,6 @@ interface Props {
   colors: Record<string, string>;
 }
 
-const W = 600;
 
 function niceTicks(a: number, b: number, n = 5): number[] {
   const span = b - a || 1;
@@ -46,8 +45,17 @@ const tickLabel = (v: number) => {
 
 export default function LineChart(p: Props) {
   const id = useId();
-  const H = p.height ?? 260;
-  const m = { l: 54, r: 14, t: 14, b: 40 };
+  const box = useRef<HTMLElement | null>(null);
+  const [W, setW] = useState(560);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setW(Math.max(280, Math.round(el.clientWidth))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const H = Math.round((p.height ?? 260) * (W < 480 ? 0.9 : 1));
+  const m = { l: 56, r: 14, t: 16, b: 42 };
   const all = p.series.flatMap((s) => s.points).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y) && (!p.logY || y > 0));
   const xs = all.map((q) => q[0]);
   const ys = all.map((q) => (p.logY ? Math.log10(q[1]) : q[1]));
@@ -91,7 +99,7 @@ export default function LineChart(p: Props) {
   };
   const c = p.colors;
   return (
-    <figure className="lab-chart">
+    <figure className="lab-chart" ref={box}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t`}>
         <title id={`${id}-t`}>{p.title}</title>
         <clipPath id={`${id}-c`}>
@@ -100,21 +108,21 @@ export default function LineChart(p: Props) {
         {yt.map((v) => (
           <g key={`y${v}`}>
             <line x1={m.l} x2={W - m.r} y1={syRaw(v)} y2={syRaw(v)} stroke={c.border} strokeWidth={1} />
-            <text x={m.l - 8} y={syRaw(v) + 4} textAnchor="end" fontSize={11} fill={c.muted} fontFamily="var(--font-mono)">
+            <text x={m.l - 8} y={syRaw(v) + 4} textAnchor="end" fontSize={12} fill={c.muted} fontFamily="var(--font-mono)">
               {tickLabel(v)}
             </text>
           </g>
         ))}
         {xt.map((v) => (
-          <text key={`x${v}`} x={sx(v)} y={H - m.b + 16} textAnchor="middle" fontSize={11} fill={c.muted} fontFamily="var(--font-mono)">
+          <text key={`x${v}`} x={sx(v)} y={H - m.b + 16} textAnchor="middle" fontSize={12} fill={c.muted} fontFamily="var(--font-mono)">
             {tickLabel(v)}
           </text>
         ))}
         <line x1={m.l} x2={W - m.r} y1={H - m.b} y2={H - m.b} stroke={c['border-strong']} />
-        <text x={(m.l + W - m.r) / 2} y={H - 6} textAnchor="middle" fontSize={12} fill={c['text-2']}>
+        <text x={(m.l + W - m.r) / 2} y={H - 6} textAnchor="middle" fontSize={13} fill={c['text-2']}>
           {p.xLabel}
         </text>
-        <text x={12} y={(m.t + H - m.b) / 2} textAnchor="middle" fontSize={12} fill={c['text-2']} transform={`rotate(-90 12 ${(m.t + H - m.b) / 2})`}>
+        <text x={13} y={(m.t + H - m.b) / 2} textAnchor="middle" fontSize={13} fill={c['text-2']} transform={`rotate(-90 12 ${(m.t + H - m.b) / 2})`}>
           {p.yLabel}
         </text>
         <g clipPath={`url(#${id}-c)`}>

@@ -11,7 +11,7 @@ import ArchDiagram from '../components/ArchDiagram.astro';
 import ProjectList from '../components/ProjectList.astro';
 import { inline, plain } from '../lib/rich';
 import { byIds, type Project } from '../lib/projects';
-import { site } from '../data/site';
+import { site, scholar } from '../data/site';
 
 interface Props {
   entry: Project;
@@ -22,10 +22,11 @@ const sectionLabel = { research: 'Research', engineering: 'Engineering', project
 const related = await byIds(d.related);
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const figsAfter = (i: number) => d.figures.filter((f, k) => (f.after ?? k) === i);
+const archIdx = d.diagram ? d.sections.findIndex((s) => s.heading === 'Architecture') : -1;
 const facts = d.result ? [{ value: d.result.value, label: d.result.label }, ...d.facts] : d.facts;
 const toc = [
   ...(d.context ? [{ id: 'context', label: 'Context' }] : []),
-  ...(d.diagram ? [{ id: 'architecture', label: 'Architecture' }] : []),
+  ...(d.diagram && archIdx < 0 ? [{ id: 'architecture', label: 'Architecture' }] : []),
   ...d.sections.map((s) => ({ id: slugify(s.heading), label: s.heading })),
   ...(d.limitations.length ? [{ id: 'limits', label: 'Limits' }] : []),
 ];
@@ -62,7 +63,7 @@ const ld: Record<string, unknown>[] = [
       <dl class="cs-meta">
         <div><dt>Status</dt><dd>{d.status}</dd></div>
         {d.role && <div><dt>Role</dt><dd>{d.role}</dd></div>}
-        {d.instructor && <div><dt>Instructor</dt><dd>{d.instructor}</dd></div>}
+        {d.instructor && <div><dt>Instructor</dt><dd>{scholar[d.instructor] ? <a class="ext" href={scholar[d.instructor]}>{d.instructor}</a> : d.instructor}</dd></div>}
         {d.stack.length > 0 && <div><dt>Stack</dt><dd>{d.stack.join(' · ')}</dd></div>}
       </dl>
       <div class="cs-links">
@@ -99,7 +100,7 @@ const ld: Record<string, unknown>[] = [
             <Rich class="prose" text={d.context} />
           </section>
         )}
-        {d.diagram && (
+        {d.diagram && archIdx < 0 && (
           <section class="cs-sec">
             <h2 id="architecture">Architecture</h2>
             <ArchDiagram id={d.diagram} />
@@ -109,6 +110,7 @@ const ld: Record<string, unknown>[] = [
           <section class="cs-sec">
             <h2 id={slugify(s.heading)}>{s.heading}</h2>
             <Rich class="prose" text={s.body} />
+            {i === archIdx && d.diagram && <div class="cs-arch"><ArchDiagram id={d.diagram} /></div>}
             {s.table && <div class="cs-table"><RichTable {...s.table} /></div>}
             {figsAfter(i).map((f) => (
               <div class="cs-fig"><Figure src={f.src} alt={f.alt} caption={f.caption} /></div>
@@ -239,7 +241,8 @@ const ld: Record<string, unknown>[] = [
   }
 
   .cs-table,
-  .cs-fig {
+  .cs-fig,
+  .cs-arch {
     margin-top: 1.75rem;
     max-width: 52rem;
   }
