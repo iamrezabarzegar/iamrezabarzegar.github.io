@@ -1,0 +1,263 @@
+---
+import Base from './Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Figure from '../components/Figure.astro';
+import Facts from '../components/Facts.astro';
+import LinkSet from '../components/LinkSet.astro';
+import Limits from '../components/Limits.astro';
+import Rich from '../components/Rich.astro';
+import RichTable from '../components/RichTable.astro';
+import ArchDiagram from '../components/ArchDiagram.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { inline, plain } from '../lib/rich';
+import { byIds, type Project } from '../lib/projects';
+import { site } from '../data/site';
+
+interface Props {
+  entry: Project;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const sectionLabel = { research: 'Research', engineering: 'Engineering', projects: 'Projects' }[d.section];
+const related = await byIds(d.related);
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const figsAfter = (i: number) => d.figures.filter((f, k) => (f.after ?? k) === i);
+const facts = d.result ? [{ value: d.result.value, label: d.result.label }, ...d.facts] : d.facts;
+const toc = [
+  ...(d.context ? [{ id: 'context', label: 'Context' }] : []),
+  ...(d.diagram ? [{ id: 'architecture', label: 'Architecture' }] : []),
+  ...d.sections.map((s) => ({ id: slugify(s.heading), label: s.heading })),
+  ...(d.limitations.length ? [{ id: 'limits', label: 'Limits' }] : []),
+];
+const url = new URL(Astro.url.pathname, site.url).href;
+const ld: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': d.links.repo ? 'SoftwareSourceCode' : 'CreativeWork',
+    name: plain(d.title),
+    description: plain(d.summary),
+    url,
+    author: { '@id': `${site.url}/#person` },
+    ...(d.links.repo ? { codeRepository: d.links.repo } : {}),
+    keywords: d.stack.join(', '),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: sectionLabel, item: `${site.url}/${d.section}/` },
+      { '@type': 'ListItem', position: 3, name: plain(d.short), item: url },
+    ],
+  },
+];
+---
+<Base title={plain(d.short)} description={plain(d.summary)} type="article" jsonLd={ld}>
+  <article class="cs">
+    <header class="wrap cs-head">
+      <Breadcrumb trail={[{ href: '/', label: 'Home' }, { href: `/${d.section}/`, label: sectionLabel }, { href: Astro.url.pathname, label: plain(d.short) }]} />
+      <p class="kicker"><span class="idx">{d.group}</span><span>{d.period}</span></p>
+      <h1 set:html={inline(d.title)} />
+      <p class="lede" set:html={inline(d.summary)} />
+      <dl class="cs-meta">
+        <div><dt>Status</dt><dd>{d.status}</dd></div>
+        {d.role && <div><dt>Role</dt><dd>{d.role}</dd></div>}
+        {d.instructor && <div><dt>Instructor</dt><dd>{d.instructor}</dd></div>}
+        {d.stack.length > 0 && <div><dt>Stack</dt><dd>{d.stack.join(' · ')}</dd></div>}
+      </dl>
+      <div class="cs-links">
+        <LinkSet links={d.links} />
+        {d.links.more.map((m) => <a class="ext more" href={m.href}>{m.label}</a>)}
+      </div>
+    </header>
+
+    {d.cover && (
+      <div class="wrap cs-cover">
+        <Figure src={d.cover.src} alt={d.cover.alt} eager sizes="(min-width: 1240px) 1160px, 100vw" />
+      </div>
+    )}
+
+    {facts.length > 0 && (
+      <div class="wrap cs-facts">
+        <Facts items={facts} />
+      </div>
+    )}
+
+    <div class="wrap cs-body">
+      {toc.length > 2 && (
+        <nav class="cs-toc no-print" aria-label="On this page">
+          <p class="meta">On this page</p>
+          <ol>
+            {toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}
+          </ol>
+        </nav>
+      )}
+      <div class="cs-main">
+        {d.context && (
+          <section class="cs-sec">
+            <h2 id="context">Context</h2>
+            <Rich class="prose" text={d.context} />
+          </section>
+        )}
+        {d.diagram && (
+          <section class="cs-sec">
+            <h2 id="architecture">Architecture</h2>
+            <ArchDiagram id={d.diagram} />
+          </section>
+        )}
+        {d.sections.map((s, i) => (
+          <section class="cs-sec">
+            <h2 id={slugify(s.heading)}>{s.heading}</h2>
+            <Rich class="prose" text={s.body} />
+            {s.table && <div class="cs-table"><RichTable {...s.table} /></div>}
+            {figsAfter(i).map((f) => (
+              <div class="cs-fig"><Figure src={f.src} alt={f.alt} caption={f.caption} /></div>
+            ))}
+          </section>
+        ))}
+        {d.limitations.length > 0 && (
+          <section class="cs-sec" id="limits">
+            <Limits items={d.limitations} />
+          </section>
+        )}
+        {related.length > 0 && (
+          <section class="cs-sec cs-related">
+            <h2 class="related-title">Related work</h2>
+            <ProjectList items={related} showResult={false} />
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .cs-head {
+    display: grid;
+    gap: 1.1rem;
+    padding-block: clamp(2rem, 5vw, 3.5rem) 2rem;
+  }
+
+  .cs-head h1 {
+    font-size: var(--step-4);
+    max-width: 24ch;
+    margin-top: 0.4rem;
+  }
+
+  .cs-head .lede {
+    max-width: 68ch;
+  }
+
+  .cs-meta {
+    display: grid;
+    gap: 0.5rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    margin: 0.6rem 0 0;
+    max-width: 72rem;
+  }
+
+  .cs-meta div {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .cs-meta dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .cs-meta dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .cs-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.2rem;
+    margin-top: 0.4rem;
+  }
+
+  .more {
+    font-size: 0.9375rem;
+  }
+
+  .cs-cover {
+    margin-top: 0.5rem;
+  }
+
+  .cs-facts {
+    margin-top: 2.5rem;
+  }
+
+  .cs-body {
+    display: grid;
+    gap: 2rem;
+    padding-block: 2.5rem var(--space-9);
+  }
+
+  .cs-toc ol {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+    border-left: 1px solid var(--border);
+  }
+
+  .cs-toc a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    color: var(--text-2);
+    text-decoration: none;
+    font-size: 0.875rem;
+  }
+
+  .cs-toc a:hover {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .cs-main {
+    min-width: 0;
+  }
+
+  .cs-sec + .cs-sec {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .cs-sec h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+  }
+
+  .cs-table,
+  .cs-fig {
+    margin-top: 1.75rem;
+    max-width: 52rem;
+  }
+
+  .related-title {
+    font-size: var(--step-1);
+  }
+
+  @media (min-width: 1040px) {
+    .cs-body {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+
+    .cs-toc {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+</style>
