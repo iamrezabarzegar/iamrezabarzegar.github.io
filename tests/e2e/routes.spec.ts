@@ -4,9 +4,25 @@ import { sitemapPaths } from './routes';
 const paths = sitemapPaths();
 
 test('the sitemap lists every page @cross', () => {
-  expect(paths.length).toBeGreaterThanOrEqual(38);
+  expect(paths.length).toBeGreaterThanOrEqual(31);
   expect(paths).toContain('/');
-  expect(paths).toContain('/research/pi-crnn-droplet-collision/');
+  expect(paths).toContain('/research/heated-cylinder-wake-pinn/');
+});
+
+test('retired pages are absent from the sitemap and return 404', async ({ request }) => {
+  const retired = [
+    '/cv/',
+    '/research/pi-crnn-droplet-collision/',
+    '/research/rans-eddy-viscosity-fitting/',
+    '/engineering/simurgh360/',
+    '/engineering/odaroo/',
+    '/engineering/pexi/',
+    '/engineering/mahdiran/',
+  ];
+  for (const path of retired) {
+    expect(paths).not.toContain(path);
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
 });
 
 for (const path of paths) {

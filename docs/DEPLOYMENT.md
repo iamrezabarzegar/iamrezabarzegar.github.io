@@ -15,7 +15,7 @@ The redesign was prepared on the branch `redesign/computational-portfolio`. Its 
    current site stays online until the next deployment replaces it.
 3. When the checks on the pull request pass, merge it. The push to `main` builds, tests and deploys the site.
 4. Open https://iamrezabarzegar.github.io and confirm the new home page loads; then try a deep link such as
-   https://iamrezabarzegar.github.io/research/pi-crnn-droplet-collision/.
+   https://iamrezabarzegar.github.io/research/heated-cylinder-wake-pinn/.
 
 Do step 2 before step 3. If the branch is merged while Pages still deploys from the branch root, the root holds source files instead
 of a built site and visitors would see a 404 until step 2 is done.

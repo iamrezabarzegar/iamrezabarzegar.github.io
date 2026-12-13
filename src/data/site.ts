@@ -12,13 +12,11 @@ export const site = {
     github: 'https://github.com/iamrezabarzegar',
     linkedin: 'https://www.linkedin.com/in/iamrezabarzegar/',
     orcid: 'https://orcid.org/0009-0002-7472-6077',
-    repo: 'https://github.com/iamrezabarzegar/iamrezabarzegar.github.io',
   },
   advisor: { name: 'Prof. Mohamad Ali Bijarchi', url: 'https://scholar.google.com/citations?user=0YjtrYIAAAAJ&hl=en' },
-  updated: '2026-12-13',
 } as const;
 
-/** Public Google Scholar profiles of course instructors, as linked in my CV. */
+/** Public Google Scholar profiles of course instructors. */
 export const scholar: Record<string, string> = {
   'Mohamad Ali Bijarchi': 'https://scholar.google.com/citations?user=0YjtrYIAAAAJ&hl=en',
   'Maryam Kamran': 'https://scholar.google.com/citations?hl=en&user=vadff6gAAAAJ',
@@ -34,5 +32,4 @@ export const nav = [
   { href: '/projects/', label: 'Projects' },
   { href: '/lab/', label: 'Lab' },
   { href: '/about/', label: 'About' },
-  { href: '/cv/', label: 'CV' },
 ] as const;

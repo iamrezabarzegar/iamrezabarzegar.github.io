@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 const base = process.argv[2] ?? 'http://127.0.0.1:4321';
 const out = process.argv[3] ?? 'test-results/screenshots';
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const pages = ['/', '/research/', '/research/pi-crnn-droplet-collision/', '/research/rans-eddy-viscosity-fitting/', '/research/heated-cylinder-wake-pinn/', '/engineering/', '/engineering/simurgh360/', '/projects/', '/lab/', '/lab/airfoil/', '/lab/droplets/', '/lab/pinn/', '/about/', '/cv/', '/contact/', '/404.html'];
+const pages = ['/', '/research/', '/research/heated-cylinder-wake-pinn/', '/engineering/', '/engineering/f1tenth-autonomous-racing/', '/projects/', '/lab/', '/lab/airfoil/', '/lab/droplets/', '/lab/pinn/', '/about/', '/contact/', '/404.html'];
 const sizes = (process.env.SIZES ?? '1440x900,390x844').split(',').map((s) => s.split('x').map(Number));
 const theme = process.env.THEME ?? 'dark';
 mkdirSync(out, { recursive: true });

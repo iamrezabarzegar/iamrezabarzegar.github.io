@@ -80,4 +80,3 @@ limitations:
 - The loss coefficient depends on how the pressure lines are extrapolated and on the kinetic-energy factor.
 related:
 - crossflow-heat-transfer
-- rans-eddy-viscosity-fitting

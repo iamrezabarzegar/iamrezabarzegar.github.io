@@ -2,15 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import ProjectList from '../../components/ProjectList.astro';
-import Tex from '../../components/Tex.astro';
 import { bySection } from '../../lib/projects';
 import { site } from '../../data/site';
 
 const research = await bySection('research');
-const independent = research.filter((p) => !p.data.custom && !p.data.group.startsWith('Course'));
+const independent = research.filter((p) => !p.data.group.startsWith('Course'));
 const course = research.filter((p) => p.data.group.startsWith('Course'));
 ---
-<Base title="Research" description="Research of Reza Barzegar in computational fluid dynamics and scientific machine learning: a blind physics-informed simulator of droplet collision, stress versus force fitting of eddy viscosity in separated-flow RANS, and independent work on physics-informed networks.">
+<Base title="Research" description="Research of Reza Barzegar in computational fluid dynamics and scientific machine learning, including independent work, open-source tools and course projects.">
   <section class="wrap page-head">
     <SectionHead level={1} kicker="Research" title="Where a model fits its metric and still gets the physics wrong">
       <p>
@@ -22,69 +21,16 @@ const course = research.filter((p) => p.data.group.startsWith('Course'));
     </SectionHead>
   </section>
 
-  <section class="wrap flag" aria-labelledby="lab-studies">
-    <p class="kicker"><span class="idx">01</span><span>Lab research, in progress</span></p>
-    <h2 id="lab-studies" class="visually-hidden">Lab research</h2>
-    <div class="flag-grid">
-      <article class="study">
-        <p class="meta">Multiphase flow · scientific machine learning · Aug 2026 – present</p>
-        <h3><a href="/research/pi-crnn-droplet-collision/">Blind Physics-Informed ConvRNN Simulator of Two-Droplet Collision</a></h3>
-        <p class="text-2">
-          A recurrent network trained only on the residuals of its own discretized equations simulates a planar head-on collision
-          (<Tex expr={String.raw`We = 75,\ Re = 150`} />) through coalescence, a thin sheet, recoil and damped oscillation. Its failures taught more
-          than its loss: the lowest-residual run had the worst physics.
-        </p>
-        <dl class="kv">
-          <div><dt>Shape error against the exact discrete solution</dt><dd class="num">0.036 · 0.092 · 0.050</dd></div>
-          <div><dt>Verification</dt><dd>exact discrete solution, own phase-field solver, Basilisk VOF</dd></div>
-          <div><dt>Not claimed</dt><dd>experimental validation, prediction of coalescence, other cases</dd></div>
-        </dl>
-        <a class="arrow-link" href="/research/pi-crnn-droplet-collision/">Read the case study</a>
-      </article>
-      <article class="study">
-        <p class="meta">Turbulence modeling · RANS · Jun 2026 – present</p>
-        <h3><a href="/research/rans-eddy-viscosity-fitting/">Stress and Force Fitting of Eddy Viscosity in Separated-Flow RANS</a></h3>
-        <p class="text-2">
-          Fitting a scalar eddy viscosity to the pressure-projected force of the DNS stress, instead of to the stress itself, halved the
-          recirculation-length error on five periodic hills, with the solvers checked against NASA's CFL3D and an independent OpenFOAM
-          implementation.
-        </p>
-        <dl class="kv">
-          <div><dt>Mean recirculation-length error, five hills</dt><dd class="num">17.5% → 7.9%</dd></div>
-          <div><dt>Verification</dt><dd>1,403-run audit, CFL3D, OpenFOAM within 0.2%</dd></div>
-          <div><dt>Not claimed</dt><dd>a predictive, transferable closure</dd></div>
-        </dl>
-        <a class="arrow-link" href="/research/rans-eddy-viscosity-fitting/">Read the case study</a>
-      </article>
-    </div>
-  </section>
-
   <section class="wrap block" aria-labelledby="independent">
-    <p class="kicker"><span class="idx">02</span><span>Independent research and open source</span></p>
+    <p class="kicker"><span class="idx">01</span><span>Independent research and open source</span></p>
     <h2 id="independent" class="bh">Independent work</h2>
     <ProjectList items={independent} />
   </section>
 
   <section class="wrap block" aria-labelledby="course">
-    <p class="kicker"><span class="idx">03</span><span>Course projects in scientific machine learning</span></p>
+    <p class="kicker"><span class="idx">02</span><span>Course projects in scientific machine learning</span></p>
     <h2 id="course" class="bh">Course projects</h2>
     <ProjectList items={course} />
-  </section>
-
-  <section class="wrap block practice" aria-labelledby="practice">
-    <p class="kicker"><span class="idx">04</span><span>How I work</span></p>
-    <h2 id="practice" class="bh">Verification before claims</h2>
-    <div class="cols">
-      <p>
-        I separate verification, which checks that a code solves its equations, from validation, which checks that the equations
-        describe the world. Most of my work is verified against exact discrete solutions, analytical solutions or independent solvers;
-        I say so where validation is missing.
-      </p>
-      <p>
-        I write predictions down before I run them, keep a dated log of corrections to earlier claims, and report negative results:
-        the heated-cylinder PINN did not shed vortices, and the pipe-flow PINN's low loss hid a 75% velocity error.
-      </p>
-    </div>
   </section>
 </Base>
 
@@ -98,69 +44,6 @@ const course = research.filter((p) => p.data.group.startsWith('Course'));
     max-width: 20ch;
   }
 
-  .flag {
-    padding-bottom: var(--space-8);
-  }
-
-  .flag-grid {
-    display: grid;
-    gap: 1px;
-    margin-top: 1.25rem;
-    background: var(--border);
-    border: 1px solid var(--border);
-  }
-
-  .study {
-    display: grid;
-    gap: 1rem;
-    align-content: start;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    background: var(--bg);
-  }
-
-  .study h3 {
-    font-size: var(--step-2);
-    line-height: 1.2;
-  }
-
-  .study h3 a {
-    color: var(--text);
-    text-decoration: none;
-  }
-
-  .study h3 a:hover {
-    color: var(--accent);
-  }
-
-  .kv {
-    display: grid;
-    gap: 0;
-    margin: 0.4rem 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .kv div {
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .kv dt {
-    font-size: 0.8125rem;
-    color: var(--muted);
-  }
-
-  .kv dd {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--text-2);
-  }
-
-  .kv dd.num {
-    font-size: 1.0625rem;
-  }
-
   .block {
     padding-block: var(--space-8);
     border-top: 1px solid var(--border);
@@ -169,19 +52,5 @@ const course = research.filter((p) => p.data.group.startsWith('Course'));
   .bh {
     font-size: var(--step-3);
     margin: 0.8rem 0 1.75rem;
-  }
-
-  .cols {
-    display: grid;
-    gap: 1.25rem 3rem;
-    color: var(--text-2);
-    max-width: 72rem;
-  }
-
-  @media (min-width: 900px) {
-    .flag-grid,
-    .cols {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 </style>

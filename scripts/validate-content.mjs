@@ -1,7 +1,7 @@
 // Content checks beyond the schema (the schema itself is enforced by `astro build`/`astro check`):
 // publication safety, placeholders, private links, unused figures and house style.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const PRIVATE_REPOS = ['Airfoil-Research', 'CRM-Mahdiran', 'F1-Tenth', 'Mahdiran-Website', 'Odaroo', 'PEXI', 'PICRNN', 'Resume', 'Simorgh-Website', 'Simurgh-Software', 'Technical-Offer-Project'];
 const RULES = [
@@ -36,7 +36,7 @@ for (const f of textFiles) {
 const content = walk('src/content/projects').filter((f) => f.endsWith('.yaml'));
 const allText = textFiles.map((f) => readFileSync(f, 'utf8')).join('\n');
 for (const img of walk('src/assets/projects')) {
-  const name = relative('src/assets/projects', img);
+  const name = relative('src/assets/projects', img).split(sep).join('/');
   if (!allText.includes(name)) problems.push(`${img}: figure is not used by any page`);
 }
 for (const f of content) {

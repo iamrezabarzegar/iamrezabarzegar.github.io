@@ -204,19 +204,13 @@ hr {
 .hero-text,
 .lab-app,
 .lab-grid-2,
-.flag-grid,
-.study,
-.pf,
-.w-row,
 .prow,
 .row,
 .themes,
 .labs,
 .demos,
 .demo,
-.c-grid,
-.cv-head,
-.item {
+.c-grid {
   grid-template-columns: minmax(0, 1fr);
 }
 

@@ -35,17 +35,10 @@ Put figures in `src/assets/projects/<slug>/`; Astro converts them to AVIF and We
 figure that no page uses, on a link to a private repository, on placeholders, on client names that must not be published, and on em
 dashes.
 
-## Research pages
-
-The two lab studies have hand-written pages in `src/pages/research/` because they carry their own diagrams and charts. Their YAML
-entries (with `custom: true`) still feed the archive and the lists. Numbers on those pages come only from my research records, and the
-pages say that nothing there is peer reviewed. Update both the page and the YAML entry when a result changes.
-
 ## Diagrams and charts
 
 `src/components/Diagram.astro` draws boxes and arrows from coordinates; `ArchDiagram.astro` holds the software architecture diagrams.
-`BarChart.astro` draws reported values from zero on a linear axis and always includes a data table. Diagrams are schematic and should
-not contain hosts, endpoints, credentials or business data.
+Diagrams are schematic. Omit hosts, endpoints, credentials and business data.
 
 ## Math in page templates
 

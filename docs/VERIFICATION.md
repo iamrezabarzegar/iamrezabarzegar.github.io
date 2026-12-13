@@ -41,7 +41,7 @@ Astro 7.5.1 and Playwright 1.66.0 (Chromium, Firefox and WebKit). Commands are i
 
 Layout and keyboard (`node scripts/layout-check.mjs`, Chromium): no horizontal overflow on any of the 38 pages at 320, 375, 390,
 720, 768, 1024, 1440, 1920 and 2560 px wide (720 px is the 1440 px layout at 200% zoom). A Tab walkthrough of seven pages (home,
-archive, a research case study, the three Lab pages and the CV) reached 333 focus stops, each with a visible focus indicator. The first
+archive, a research case study, the three Lab pages and a biographical page) reached 333 focus stops, each with a visible focus indicator. The first
 run of this check found horizontal overflow on case-study and Lab pages on phones, caused by grid tracks that grew to their widest
 child; that was fixed before the results above. Screenshots taken with reduced motion show the hero's static timelines and no
 animation.
@@ -56,10 +56,8 @@ and is not claimed.
 | --- | --: | --: | --: | --: | --: | --: | --: |
 | Home, mobile | 100 | 100 | 100 | 100 | 1.5 s | 40 ms | 0 |
 | Home, desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 ms | 0 |
-| PI-CRNN case study, mobile | 100 | 100 | 100 | 100 | 1.4 s | 0 ms | 0.021 |
 | Project archive, mobile | 100 | 100 | 100 | 100 | 1.4 s | 0 ms | 0 |
 | Airfoil Lab, mobile | 99 | 100 | 100 | 100 | 1.1 s | 110 ms | 0 |
-| Simurgh360 case study, mobile | 100 | 100 | 100 | 100 | 1.1 s | 0 ms | 0 |
 
 JavaScript: about 5.6 KB gzipped on the home page (hero and header) and about 1 KB on content pages. React loads only on the three Lab
 pages, as islands rendered on the client.
@@ -71,13 +69,6 @@ the profile link is listed as not verifiable rather than failed.
 
 ## Publication safety
 
-- The two lab studies are summarized at the level of the CV: its wording and numbers with their limits, schematic diagrams drawn for
-  the site, and a statement on each page that no manuscript, data, code or figure from the study is published and nothing is peer
-  reviewed.
-- Client platforms named on the site: Simurgh360, Odaroo and Mahdiran (approved 13 December 2026) and PEXI (my own startup). The
-  company behind Simurgh360 and the pharmacist behind Odaroo are not named. The two anonymized client repositories keep their neutral
-  titles, and the technical-offer client is not named. Architecture diagrams contain no hosts, endpoints, credentials or data, and no
-  screenshots of client systems are shown.
+- The two anonymized client repositories keep their neutral titles. Architecture diagrams omit hosts, endpoints, credentials and data.
 - Figures come only from public repositories and their READMEs. Steel micrographs from the third-party dataset are not reused.
-- Not published: the CV PDF, the phone number, the cumulative GPA placeholders, references, patent application numbers, and any
-  private repository link.
+- Personal phone numbers, grades, references, patent application numbers and private repository links are omitted.

@@ -41,7 +41,7 @@ test('archive filters and search narrow the list @cross', async ({ page }) => {
   await page.goto('/projects/');
   const rows = page.locator('[data-rows] > li:not([hidden])');
   const all = await rows.count();
-  expect(all).toBe(28);
+  expect(all).toBe(21);
   await page.locator('[data-cat="robotics"]').click();
   await expect(page.locator('[data-status]')).toHaveText('2 projects');
   await expect(page).toHaveURL(/field=robotics/);
@@ -52,7 +52,23 @@ test('archive filters and search narrow the list @cross', async ({ page }) => {
   await page.locator('[data-q]').fill('zzzz-no-match');
   await expect(page.locator('[data-empty]')).toBeVisible();
   await page.locator('[data-reset]').click();
-  await expect(rows).toHaveCount(28);
+  await expect(rows).toHaveCount(all);
+});
+
+test('all four footer links fit on one row on mobile and desktop @cross', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link')).toHaveText(['reza.barzegar205@sharif.edu', 'GitHub', 'LinkedIn', 'ORCID']);
+  for (const width of [320, 390, 880, 1100, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const { fits, rows } = await footer.getByRole('list').evaluate((list) => ({
+      fits: list.scrollWidth <= list.clientWidth,
+      rows: new Set([...list.querySelectorAll('a')].map((link) => link.getBoundingClientRect().top)).size,
+    }));
+    expect(fits, `all links fit at ${width}px`).toBe(true);
+    expect(rows, `all links share one row at ${width}px`).toBe(1);
+  }
 });
 
 test('hero angle of attack updates the exact lift readout @cross', async ({ page }) => {

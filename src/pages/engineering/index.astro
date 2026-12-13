@@ -2,67 +2,33 @@
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import ProjectList from '../../components/ProjectList.astro';
-import { inline } from '../../lib/rich';
-import { bySection, byIds, projectHref } from '../../lib/projects';
+import { bySection, byIds } from '../../lib/projects';
 
-const eng = await bySection('engineering');
-const platforms = await byIds(['simurgh360', 'odaroo', 'pexi', 'mahdiran']);
-const mech = eng.filter((p) => !['simurgh360', 'odaroo', 'pexi', 'mahdiran', 'technical-offer-workspace'].includes(p.id));
+const mech = await bySection('engineering');
 const smaller = await byIds(['payments-dashboard', 'student-team-bot']);
 ---
-<Base title="Engineering" description="Engineering work of Reza Barzegar: full-stack platforms (Simurgh360, Odaroo, PEXI, Mahdiran) and mechanical and computational engineering projects in CFD, heat transfer, thermodynamics, hydraulics and robotics.">
+<Base title="Engineering" description="Engineering work of Reza Barzegar in CFD, heat transfer, thermodynamics, hydraulics and robotics, alongside smaller software tools.">
   <section class="wrap page-head">
-    <SectionHead level={1} kicker="Engineering" title="Software that runs businesses, and engineering that checks its own numbers">
+    <SectionHead level={1} kicker="Engineering" title="Mechanical engineering and software tools">
       <p>
-        Since 2023 I have built full-stack platforms for companies and a startup I co-founded, mostly with Python, Django, Next.js and
-        PostgreSQL. In my mechanical engineering courses I build the solvers and simulators myself and check them against hand
-        calculations, correlations and independent tools.
+        I build solvers and simulators for my mechanical engineering courses and check them against hand calculations,
+        correlations and independent tools.
       </p>
     </SectionHead>
     <nav class="jump meta" aria-label="Sections on this page">
-      <a href="#software">Software systems</a>
       <a href="#smaller-tools">Smaller tools</a>
       <a href="#mechanical">Mechanical and computational engineering</a>
     </nav>
   </section>
 
-  <section class="wrap block" aria-labelledby="software">
-    <p class="kicker"><span class="idx">01</span><span>Client platforms and a startup</span></p>
-    <h2 id="software" class="bh">Software systems</h2>
-    <div class="platforms">
-      {platforms.map((p, i) => (
-        <article class="pf">
-          <p class="pf-idx num">{String(i + 1).padStart(2, '0')}</p>
-          <div class="pf-body">
-            <p class="meta">{p.data.group} · {p.data.period}</p>
-            <h3><a href={projectHref(p)} set:html={inline(p.data.title)} /></h3>
-            <p class="text-2" set:html={inline(p.data.summary)} />
-            <ul class="tags" aria-label="Stack">
-              {p.data.stack.map((s) => <li>{s}</li>)}
-            </ul>
-          </div>
-          <dl class="pf-facts">
-            {(p.data.result ? [p.data.result, ...p.data.facts] : p.data.facts).slice(0, 3).map((f) => (
-              <div><dt set:html={inline(f.label)} /><dd class="num" set:html={inline(f.value)} /></div>
-            ))}
-          </dl>
-        </article>
-      ))}
-    </div>
-  </section>
-
   <section class="wrap block" aria-labelledby="smaller-tools">
-    <p class="kicker"><span class="idx">02</span><span>Smaller tools</span></p>
+    <p class="kicker"><span class="idx">01</span><span>Smaller tools</span></p>
     <h2 id="smaller-tools" class="bh">Smaller tools</h2>
-    <p class="text-2 note">
-      A Next.js and TypeScript workspace in which an engineering supplier prepares technical offers, with versioned revisions and Excel
-      export (code private), and two smaller systems whose code is public:
-    </p>
     <ProjectList items={smaller} showResult={false} />
   </section>
 
   <section class="wrap block" aria-labelledby="mechanical">
-    <p class="kicker"><span class="idx">03</span><span>Course projects, tools and robotics</span></p>
+    <p class="kicker"><span class="idx">02</span><span>Course projects, tools and robotics</span></p>
     <h2 id="mechanical" class="bh">Mechanical and computational engineering</h2>
     <ProjectList items={mech} />
   </section>
@@ -105,78 +71,5 @@ const smaller = await byIds(['payments-dashboard', 'student-team-bot']);
   .bh {
     font-size: var(--step-3);
     margin: 0.8rem 0 1.75rem;
-  }
-
-  .note {
-    max-width: 68ch;
-    margin-bottom: 1.5rem;
-  }
-
-  .platforms {
-    border-top: 1px solid var(--border);
-  }
-
-  .pf {
-    display: grid;
-    gap: 1.25rem 2.5rem;
-    padding: 2rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .pf-idx {
-    font-size: var(--step-2);
-    color: var(--muted);
-  }
-
-  .pf-body {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-  }
-
-  .pf h3 {
-    font-size: var(--step-2);
-    line-height: 1.2;
-  }
-
-  .pf h3 a {
-    color: var(--text);
-    text-decoration: none;
-  }
-
-  .pf h3 a:hover {
-    color: var(--accent);
-  }
-
-  .pf-facts {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    align-content: start;
-    border-top: 1px solid var(--border);
-  }
-
-  .pf-facts div {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0.15rem;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .pf-facts dt {
-    font-size: 0.8125rem;
-    color: var(--muted);
-  }
-
-  .pf-facts dd {
-    margin: 0;
-    font-size: 1.0625rem;
-  }
-
-  @media (min-width: 960px) {
-    .pf {
-      grid-template-columns: 4rem minmax(0, 1fr) 17rem;
-    }
   }
 </style>

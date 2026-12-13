@@ -7,9 +7,7 @@ import DropletLab from '../../islands/DropletLab.tsx';
 <Base title="Phase-field droplets" description="Interactive Cahn–Hilliard phase-field simulation of two drops in the browser: interface contours, neck width, free energy and mass tracked over time, with a time-step and interface-width comparison.">
   <LabShell title="Phase-field droplets" short="Droplets" kicker="Diffuse-interface modeling">
     <p slot="intro">
-      An educational demonstration of the Cahn–Hilliard equation, the interface model used inside my
-      <a href="/research/pi-crnn-droplet-collision/">droplet-collision research</a>. It is not that research simulator and shows none of
-      its results: here there is no velocity field, so the drops change shape by diffusion alone.
+      In this Cahn–Hilliard simulation, two drops change shape by diffusion alone.
     </p>
     <div class="island-slot"><DropletLab client:only="react" /></div>
     <div slot="notes">
@@ -19,8 +17,7 @@ import DropletLab from '../../islands/DropletLab.tsx';
         <Tex display expr={String.raw`\partial_t \phi = M \nabla^2 \mu, \qquad \mu = \phi^3 - \phi - \varepsilon^2 \nabla^2 \phi`} />
         <p>
           The scheme is semi-implicit in Fourier space on a periodic 128 × 128 grid, with a stabilizing term so large steps remain stable.
-          Real droplet collisions are driven by inertia and viscosity (the Weber and Reynolds numbers of the research case), which this
-          model does not include.
+          The model omits the inertia and viscosity that drive physical droplet collisions.
         </p>
       </div>
     </div>
