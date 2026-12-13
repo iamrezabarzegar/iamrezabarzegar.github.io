@@ -104,7 +104,7 @@ export function initHeat(root: HTMLElement) {
     visible = entry.isIntersecting;
     if (visible) start();
     else stop();
-  }).observe(canvas);
+  }).observe(root);
 
   render();
   canvas.hidden = false;
