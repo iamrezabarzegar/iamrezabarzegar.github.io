@@ -5,7 +5,6 @@
 - The Joukowski flow uses an inviscid, incompressible potential-flow solution. Tests check zero circulation at zero lift, finite trailing-edge speed, the no-penetration condition, and the far-field limit. The speed and pressure views use the same normalized velocity and Bernoulli pressure. The colorbars specify their saturation points.
 - The Hess–Smith panel method is checked against the exact Joukowski lift at three panel resolutions. NACA zero-lift angles and lift slopes are compared with thin-airfoil predictions. The Lab switches to absolute coefficient error near zero lift.
 - Heat diffusion evaluates two exact modes on a 1 m square with a fixed reference temperature at the walls. Tests check all four boundary values, both analytical half-lives, the zero-diffusivity limit and the heat equation via centered finite differences. The field uses a fixed −20 K to +20 K range. Playback affects display time only.
-- The educational phase-field solver is checked against an independent NumPy run. The tests verify conservation of mass, nonincreasing free energy and the reference neck width.
 - PINN gradient checks use finite differences. Training error is compared with the analytical ODE solution, and a separate residual-to-error example is checked against fourth-order Runge–Kutta.
 
 ## Performance

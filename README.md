@@ -7,7 +7,7 @@ the browser.
 ## Stack
 
 - [Astro 7](https://astro.build) with static output, TypeScript and plain CSS with design tokens (dark and light themes).
-- React 19 islands only on the three Lab pages; the home-page flow visualization is a small TypeScript module.
+- React 19 islands on the Airfoil and PINN Lab pages. Heat diffusion and the home-page flow visualization use TypeScript modules.
 - KaTeX rendered at build time, self-hosted fonts (Inter, Space Grotesk, IBM Plex Mono, Source Serif 4), responsive AVIF and WebP images.
 - Vitest for the numerical code, Playwright with axe-core for pages, routes and accessibility.
 - No server, database, tracking or third-party scripts at runtime.

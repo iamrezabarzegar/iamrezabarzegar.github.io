@@ -16,18 +16,6 @@ export function useTheme(): Record<string, string> {
   return c;
 }
 
-export function useReducedMotion(): boolean {
-  const [r, setR] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setR(m.matches);
-    const on = () => setR(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return r;
-}
-
 export function Slider(props: {
   label: string;
   value: number;

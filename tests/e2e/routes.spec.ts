@@ -13,10 +13,11 @@ const retired = [
   '/engineering/f1tenth-autonomous-racing/',
   '/projects/payments-dashboard/',
   '/projects/student-team-bot/',
+  '/lab/droplets/',
 ];
 
 test('the sitemap lists every page @cross', () => {
-  expect(paths.length).toBeGreaterThanOrEqual(29);
+  expect(paths.length).toBeGreaterThanOrEqual(28);
   expect(paths).toContain('/');
   expect(paths).toContain('/research/heated-cylinder-wake-pinn/');
   expect(paths).toContain('/lab/heat/');
@@ -30,12 +31,22 @@ test('retired pages are absent from the sitemap and return 404', async ({ reques
 });
 
 test('published pages omit retired links and content', async ({ request }) => {
-  const removed = /simurgh360|odaroo|\bpexi\b|mahdiran|pi-crnn|technical[- ]offer|verification before claims|outside work|no contact form|read messages in english and persian|source of this site|static site, no tracking/i;
+  const removed = /simurgh360|odaroo|\bpexi\b|mahdiran|pi-crnn|technical[- ]offer|verification before claims|outside work|no contact form|read messages in english and persian|source of this site|static site, no tracking|phase-field droplets|expected to graduate/i;
   for (const path of [...paths, '/404.html']) {
     const body = await (await request.get(path)).text();
     expect(removed.test(body), path).toBe(false);
     for (const retiredPath of retired) expect(body.includes(retiredPath), path).toBe(false);
   }
+});
+
+test('a short case study uses the article column even without a contents sidebar @cross', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/engineering/thermodynamics-portfolio/');
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
+  const article = await page.locator('.cs-main').boundingBox();
+  const body = await page.locator('.cs-body').boundingBox();
+  expect(article!.width).toBeGreaterThan(700);
+  expect(Math.abs(article!.x + article!.width / 2 - (body!.x + body!.width / 2))).toBeLessThan(2);
 });
 
 for (const path of paths) {

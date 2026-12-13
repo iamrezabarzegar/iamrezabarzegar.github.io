@@ -53,8 +53,7 @@ between `$` signs as usual.
 ## The Lab
 
 The numerical code lives in `src/lib/` and is shared by the Lab, the hero and the unit tests. Any change there should keep
-`npm test` green: the tests compare the panel method with the exact Joukowski solution, the Cahn–Hilliard solver with an independent
-NumPy run, and the network gradients with finite differences.
+`npm test` green. The tests compare the panel method with the exact Joukowski solution and check both the heat equation and network gradients with finite differences.
 
 Use the shared Lab shell, slider and chart styles to keep the controls and measurements consistent. Give each axis and colormap a quantity and units, state the comparison conditions, and keep color limits fixed across views that share a physical scale.
 

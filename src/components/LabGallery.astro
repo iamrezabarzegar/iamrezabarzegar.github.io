@@ -5,11 +5,10 @@ const { compact = false } = Astro.props;
 const demos = [
   { id: 'airfoil', title: 'Airfoil panel method', model: 'Inviscid aerodynamics', body: 'Explore pressure and lift, then compare the panel solution with the exact Joukowski result.' },
   { id: 'heat', title: 'Heat diffusion', model: 'Transient heat transfer', body: 'Mix two thermal modes and measure how quickly each one decays in a plate with fixed-temperature walls.' },
-  { id: 'droplets', title: 'Phase-field droplets', model: 'Diffuse-interface modeling', body: 'Follow two drops as they change shape, with live mass and free-energy checks.' },
   { id: 'pinn', title: 'A PINN, trained live', model: 'Scientific machine learning', body: 'Train a network on an equation and compare its residual with the true solution error.' },
 ] as const;
 ---
-<div class:list={['instruments', { compact }]}>
+<div class="instruments">
   {demos.map((demo) => (
     <article class="instrument">
       <div class="preview grid-bg"><LabPreviews kind={demo.id} /></div>
@@ -39,8 +38,6 @@ const demos = [
     .instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
   }
   @media (min-width: 1000px) {
-    .compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .instruments:not(.compact) .instrument { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
-    .instruments:not(.compact) .preview { border-right: 1px solid var(--border); border-bottom: 0; }
+    .instruments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

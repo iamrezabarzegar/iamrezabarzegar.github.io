@@ -5,7 +5,7 @@ import Tex from '../../components/Tex.astro';
 import PinnLab from '../../islands/PinnLab.tsx';
 ---
 <Base title="A PINN, trained live" description="Train a small physics-informed neural network in the browser on du/dt = cos(2πt) from the equation alone, and see why a small residual does not guarantee a small error.">
-  <LabShell title="A physics-informed network, trained live" short="PINN" kicker="Scientific machine learning">
+  <LabShell class="pinn-page" title="A physics-informed network, trained live" short="PINN" kicker="Scientific machine learning">
     <p slot="intro">
       Train a small network on the differential equation from my <a href="/research/pinns-ode-and-pipe-flow/">PINN course project</a>. An analytical reference shows how far the prediction is from the exact solution at each stage of training.
     </p>
@@ -36,3 +36,14 @@ import PinnLab from '../../islands/PinnLab.tsx';
     </div>
   </LabShell>
 </Base>
+
+<style>
+  :global(.lab-page.pinn-page) {
+    padding-top: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  :global(.pinn-page h1) {
+    max-width: 39ch;
+    font-size: clamp(2rem, 4vw, 3.35rem);
+  }
+</style>

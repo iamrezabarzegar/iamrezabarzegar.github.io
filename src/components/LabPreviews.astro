@@ -4,14 +4,13 @@
  */
 import { generateNaca4, parseNaca4 } from '../lib/naca';
 import { resampleLoop, solvePanels, surfaceCp } from '../lib/aero';
-import { CahnHilliard, nextDt } from '../lib/cahnHilliard';
 import { zeroContour } from '../lib/geometry';
 import { Pinn, exact } from '../lib/pinn';
 import { heatModes, temperatureAt } from '../lib/heat';
 import { css, diverging } from '../lib/colormap';
 
 interface Props {
-  kind: 'airfoil' | 'droplets' | 'pinn' | 'heat';
+  kind: 'airfoil' | 'pinn' | 'heat';
 }
 const { kind } = Astro.props;
 const W = 320;
@@ -31,26 +30,6 @@ if (kind === 'airfoil') {
     { d: line(lower), cls: 'b' },
   ];
   label = `NACA 4412 at 4°: surface pressure from the panel method, C_L = ${sol.cl.toFixed(2)}`;
-} else if (kind === 'droplets') {
-  const ch = new CahnHilliard({ n: 128, eps: 0.012 });
-  ch.initDrops({ r1: 0.15, r2: 0.11, gap: -0.01 });
-  const snaps: number[][][] = [];
-  const times = [0, 0.02, 0.3];
-  let dt = 2e-6;
-  for (const T of times) {
-    while (ch.time < T) {
-      ch.step(dt);
-      dt = nextDt(dt, 1e-3);
-    }
-    snaps.push(zeroContour(ch.phi, 128).map((s) => [...s]));
-  }
-  const s = 300;
-  const ox = (W - 0.62 * s) / 2 - 0.19 * s;
-  paths = snaps.map((segs, i) => ({
-    d: segs.map(([a, b, c, d]) => `M${(ox + a * s).toFixed(1)} ${(H / 2 + (b - 0.5) * s).toFixed(1)}L${(ox + c * s).toFixed(1)} ${(H / 2 + (d - 0.5) * s).toFixed(1)}`).join(''),
-    cls: ['c0', 'c1', 'c2'][i],
-  }));
-  label = 'Two drops relaxing under the Cahn–Hilliard equation: interfaces at three times';
 } else if (kind === 'heat') {
   const n = 36;
   const modes = heatModes(0.0015, 4, 0.6);
@@ -106,20 +85,6 @@ if (kind === 'airfoil') {
 
   .b {
     stroke: var(--blue);
-  }
-
-  .c0 {
-    stroke: var(--muted);
-    stroke-dasharray: 3 3;
-  }
-
-  .c1 {
-    stroke: var(--blue);
-  }
-
-  .c2 {
-    stroke: var(--accent);
-    stroke-width: 2;
   }
 
   .ex {

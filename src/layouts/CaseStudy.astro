@@ -31,6 +31,7 @@ const toc = [
   ...d.sections.map((s) => ({ id: slugify(s.heading), label: s.heading })),
   ...(d.limitations.length ? [{ id: 'limits', label: 'Limits' }] : []),
 ];
+const showToc = toc.length > 2;
 const url = new URL(Astro.url.pathname, site.url).href;
 const ld: Record<string, unknown>[] = [
   {
@@ -86,8 +87,8 @@ const ld: Record<string, unknown>[] = [
       </div>
     )}
 
-    <div class="wrap cs-body">
-      {toc.length > 2 && (
+    <div class:list={['wrap cs-body', { 'with-toc': showToc }]}>
+      {showToc && (
         <nav class="cs-toc no-print" aria-label="On this page">
           <p class="meta">On this page</p>
           <ol>
@@ -247,6 +248,12 @@ const ld: Record<string, unknown>[] = [
     min-width: 0;
   }
 
+  .cs-body:not(.with-toc) .cs-main {
+    width: 100%;
+    max-width: 52rem;
+    justify-self: center;
+  }
+
   .cs-sec + .cs-sec {
     margin-top: clamp(2.5rem, 5vw, 3.5rem);
   }
@@ -268,7 +275,7 @@ const ld: Record<string, unknown>[] = [
   }
 
   @media (min-width: 1040px) {
-    .cs-body {
+    .cs-body.with-toc {
       grid-template-columns: 13rem minmax(0, 1fr);
       gap: 3.5rem;
     }

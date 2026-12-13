@@ -5,10 +5,11 @@ interface Props {
   title: string;
   short: string;
   kicker: string;
+  class?: string;
 }
-const { title, short, kicker } = Astro.props;
+const { title, short, kicker, class: pageClass } = Astro.props;
 ---
-<section class="wrap lab-page">
+<section class:list={['wrap lab-page', pageClass]}>
   <Breadcrumb trail={[{ href: '/', label: 'Home' }, { href: '/lab/', label: 'Lab' }, { href: Astro.url.pathname, label: short }]} />
   <p class="kicker"><span class="idx">Computational Lab</span><span>{kicker}</span></p>
   <h1>{title}</h1>

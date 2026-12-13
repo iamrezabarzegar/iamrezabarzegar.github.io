@@ -155,13 +155,34 @@ test('PINN lab trains and the true error falls', async ({ page }) => {
   expect(rmse).toBeTruthy();
 });
 
-test('droplet lab conserves mass and lowers the free energy', async ({ page }) => {
-  await page.goto('/lab/droplets/');
-  await expect(page.locator('.lab-status').first()).toContainText('Done', { timeout: 50_000 });
-  await page.getByRole('slider', { name: 'Time', exact: true }).fill('120');
-  await expect(page.getByRole('slider', { name: 'Time', exact: true })).toHaveAttribute('aria-valuetext', 'time 0.8000');
-  const note = page.locator('.lab-readout', { hasText: 'Free energy' }).locator('.lab-note');
-  await expect(note).toHaveText('never rose so far');
-  const drift = (await page.locator('.lab-readout', { hasText: 'Largest mass drift' }).locator('dd').first().textContent()) ?? '';
-  expect(drift).toMatch(/× 10⁻¹[⁰¹²³⁴⁵⁶⁷⁸⁹]/);
+test('PINN keeps both result panels in the same column at desktop and mobile widths @cross', async ({ page }) => {
+  const solution = page.getByRole('region', { name: 'Solution and error' });
+  const residual = page.getByRole('region', { name: 'Why a small residual is not a small error' });
+  const controls = page.locator('.pinn-lab .lab-controls');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/lab/pinn/');
+  await expect(residual).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect(controls).not.toContainText('Learning rate');
+  for (const width of [1440, 390]) {
+    const height = width === 390 ? 844 : 900;
+    await page.setViewportSize({ width, height });
+    const trainingBox = (await controls.boundingBox())!;
+    const solutionBox = (await solution.boundingBox())!;
+    const residualBox = (await residual.boundingBox())!;
+    const stack = width < 1040;
+    expect(Math.abs(residualBox.x - solutionBox.x)).toBeLessThan(2);
+    expect(Math.abs(residualBox.width - solutionBox.width)).toBeLessThan(2);
+    expect(residualBox.y).toBeGreaterThanOrEqual(solutionBox.y + solutionBox.height);
+    expect(trainingBox.y + trainingBox.height).toBeLessThanOrEqual(height);
+    if (stack) {
+      expect(solutionBox.y).toBeGreaterThanOrEqual(trainingBox.y + trainingBox.height);
+    } else {
+      expect(solutionBox.x).toBeGreaterThanOrEqual(trainingBox.x + trainingBox.width);
+    }
+  }
+  const outcome = residual.locator('.lab-readout', { hasText: 'Error at t = 1' }).locator('dd');
+  const original = await outcome.textContent();
+  await residual.getByRole('slider', { name: 'Growth rate λ' }).fill('4');
+  await expect(outcome).not.toHaveText(original ?? '');
 });

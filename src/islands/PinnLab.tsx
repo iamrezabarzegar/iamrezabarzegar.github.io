@@ -67,10 +67,10 @@ export default function PinnLab() {
   }, [lam, xs]);
 
   return (
-    <div className="lab-app">
+    <div className="lab-app pinn-lab">
       <div className="lab-panel lab-controls">
         <h2>Network and training</h2>
-        <Segmented label="Optimizer" value={optimizer} disabled={busy} onChange={setOptimizer} options={[{ value: 'adam', label: 'Adam' }, { value: 'sgd', label: 'SGD (as in my course project)' }]} />
+        <Segmented label="Optimizer" value={optimizer} disabled={busy} onChange={setOptimizer} options={[{ value: 'adam', label: 'Adam' }, { value: 'sgd', label: 'SGD' }]} />
         <Segmented label="Hidden width (2 layers, tanh)" value={width} disabled={busy} onChange={setWidth} options={['10', '20', '40'].map((v) => ({ value: v, label: v }))} />
         <Segmented label="Collocation points" value={points} disabled={busy} onChange={setPoints} options={['10', '25', '50'].map((v) => ({ value: v, label: v }))} />
         <Segmented label="Initial-condition weight" value={ic} disabled={busy} onChange={setIc} options={['0.1', '1', '10'].map((v) => ({ value: v, label: v }))} />
@@ -89,80 +89,84 @@ export default function PinnLab() {
             </button>
           )}
         </div>
-        <p className="lab-status" aria-live="polite">
-          {state === 'idle' ? 'Learning rate 0.01, 3,000 full-batch epochs. Training runs in a background thread.' : `Epoch ${last?.epoch ?? 0} of ${epochs}${state === 'done' ? ', finished' : ''}.`}
-        </p>
+        {state !== 'idle' && (
+          <p className="lab-status" role="status">
+            Epoch {last?.epoch ?? 0} of {epochs}{state === 'done' ? ', finished' : ''}.
+          </p>
+        )}
       </div>
 
-      <div className="lab-panel">
-        <h2>Solution and error</h2>
-        <dl className="lab-readouts" style={{ marginTop: '0.75rem' }}>
-          <Readout label="Total loss" value={last ? fmt(last.loss) : '·'} />
-          <Readout label="Residual (mean square)" value={last ? fmt(last.residual) : '·'} />
-          <Readout label="Initial condition error²" value={last ? fmt(last.ic) : '·'} />
-          <Readout label="RMSE against exact" value={last ? fmt(last.rmse) : '·'} note="never used in training" />
-          <Readout label="Largest error" value={last ? fmt(last.max) : '·'} />
-        </dl>
-        <div className="lab-grid-2" style={{ marginTop: '1rem' }}>
-          <LineChart
-            title="Exact solution and network prediction"
-            colors={colors}
-            xLabel="t"
-            yLabel="u(t)"
-            xDomain={[0, 1]}
-            yDomain={[0.78, 1.22]}
-            series={[
-              { label: 'exact: 1 + sin(2πt)/(2π)', color: colors.muted, width: 5, opacity: 0.5, points: xs.map((t) => [t, exact(t)]) },
-              ...(last ? [{ label: 'network', color: colors.accent, dash: '6 4', points: xs.map((t, i) => [t, last.curve[i]] as [number, number]) }] : []),
-            ]}
-          />
-          <LineChart
-            title="Training history"
-            colors={colors}
-            logY
-            xLabel="epoch"
-            yLabel="value"
-            xDomain={[0, epochs]}
-            yDomain={[1e-6, 10]}
-            hline={{ y: plateau, label: `constant guess u = 1: ${plateau.toFixed(2)}`, color: colors.warm }}
-            series={[
-              { label: 'total loss', color: colors.accent, points: hist.map((h) => [h.e, h.loss]) },
-              { label: 'true RMSE', color: colors['accent-2'], points: hist.map((h) => [h.e, h.rmse]) },
-            ]}
-          />
-        </div>
-        <p className="lab-status">
-          The loss uses only the equation at the collocation points and the initial condition. The exact solution enters only the RMSE, after the fact.
-        </p>
-      </div>
-
-      <div className="lab-panel" style={{ gridColumn: '1 / -1' }}>
-        <h2>Why a small residual is not a small error</h2>
-        <div className="lab-grid-2" style={{ marginTop: '0.75rem', alignItems: 'start' }}>
-          <div className="prose">
-            <p>
-              Take <code>u' = λu + q(t)</code> with exact initial data, and an approximation whose residual is a small wiggle,
-              r(t) = δ sin(ωt) with δ = 10⁻³. The error then obeys e' = λe + r, so how much the residual is amplified depends on λ:
-              decaying problems forgive it, growing ones multiply it.
-            </p>
-            <Slider label="Growth rate λ" value={lam} min={-4} max={4} step={0.5} onChange={setLam} format={(v) => v.toFixed(1)} />
-            <dl className="lab-readouts" style={{ marginTop: '0.75rem' }}>
-              <Readout label="Residual RMS" value={fmt(amp.rms)} />
-              <Readout label="Error at t = 1" value={fmt(amp.end)} />
-              <Readout label="Error / residual" value={fmt(amp.end / amp.rms, 2)} />
-            </dl>
+      <div className="pinn-results">
+        <section className="lab-panel" aria-labelledby="pinn-solution">
+          <h2 id="pinn-solution">Solution and error</h2>
+          <dl className="lab-readouts" style={{ marginTop: '0.75rem' }}>
+            <Readout label="Total loss" value={last ? fmt(last.loss) : '·'} />
+            <Readout label="Residual (mean square)" value={last ? fmt(last.residual) : '·'} />
+            <Readout label="Initial condition error²" value={last ? fmt(last.ic) : '·'} />
+            <Readout label="RMSE against exact" value={last ? fmt(last.rmse) : '·'} note="never used in training" />
+            <Readout label="Largest error" value={last ? fmt(last.max) : '·'} />
+          </dl>
+          <div className="lab-grid-2" style={{ marginTop: '1rem' }}>
+            <LineChart
+              title="Exact solution and network prediction"
+              colors={colors}
+              xLabel="t"
+              yLabel="u(t)"
+              xDomain={[0, 1]}
+              yDomain={[0.78, 1.22]}
+              series={[
+                { label: 'exact: 1 + sin(2πt)/(2π)', color: colors.muted, width: 5, opacity: 0.5, points: xs.map((t) => [t, exact(t)]) },
+                ...(last ? [{ label: 'network', color: colors.accent, dash: '6 4', points: xs.map((t, i) => [t, last.curve[i]] as [number, number]) }] : []),
+              ]}
+            />
+            <LineChart
+              title="Training history"
+              colors={colors}
+              logY
+              xLabel="epoch"
+              yLabel="value"
+              xDomain={[0, epochs]}
+              yDomain={[1e-6, 10]}
+              hline={{ y: plateau, label: `constant guess u = 1: ${plateau.toFixed(2)}`, color: colors.warm }}
+              series={[
+                { label: 'total loss', color: colors.accent, points: hist.map((h) => [h.e, h.loss]) },
+                { label: 'true RMSE', color: colors['accent-2'], points: hist.map((h) => [h.e, h.rmse]) },
+              ]}
+            />
           </div>
-          <LineChart
-            title="Error produced by a fixed small residual"
-            colors={colors}
-            logY
-            xLabel="t"
-            yLabel="|e(t)|"
-            xDomain={[0, 1]}
-            yDomain={[1e-6, 1e-2]}
-            series={[{ label: `|e(t)| for λ = ${lam}, closed form`, color: colors.accent, points: amp.pts.slice(1) }]}
-          />
-        </div>
+          <p className="lab-status">
+            The loss uses only the equation at the collocation points and the initial condition. The exact solution enters only the RMSE, after the fact.
+          </p>
+        </section>
+
+        <section className="lab-panel" aria-labelledby="pinn-residual">
+          <h2 id="pinn-residual">Why a small residual is not a small error</h2>
+          <div className="lab-grid-2" style={{ marginTop: '0.75rem', alignItems: 'start' }}>
+            <div className="prose">
+              <p>
+                Take <code>u' = λu + q(t)</code> with exact initial data, and an approximation whose residual is a small wiggle,
+                r(t) = δ sin(ωt) with δ = 10⁻³. The error then obeys e' = λe + r, so how much the residual is amplified depends on λ:
+                decaying problems forgive it, growing ones multiply it.
+              </p>
+              <Slider label="Growth rate λ" value={lam} min={-4} max={4} step={0.5} onChange={setLam} format={(v) => v.toFixed(1)} />
+              <dl className="lab-readouts" style={{ marginTop: '0.75rem' }}>
+                <Readout label="Residual RMS" value={fmt(amp.rms)} />
+                <Readout label="Error at t = 1" value={fmt(amp.end)} />
+                <Readout label="Error / residual" value={fmt(amp.end / amp.rms, 2)} />
+              </dl>
+            </div>
+            <LineChart
+              title="Error produced by a fixed small residual"
+              colors={colors}
+              logY
+              xLabel="t"
+              yLabel="|e(t)|"
+              xDomain={[0, 1]}
+              yDomain={[1e-6, 1e-2]}
+              series={[{ label: `|e(t)| for λ = ${lam}, closed form`, color: colors.accent, points: amp.pts.slice(1) }]}
+            />
+          </div>
+        </section>
       </div>
     </div>
   );

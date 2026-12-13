@@ -19,6 +19,32 @@
   background: var(--surface);
 }
 
+.pinn-lab .lab-controls {
+  gap: .6rem;
+  padding: 1rem;
+}
+
+.pinn-lab .lab-label {
+  margin-bottom: .2rem;
+}
+
+.pinn-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .85rem;
+  min-width: 0;
+}
+
+@media (min-width: 360px) and (max-width: 640px) {
+  .pinn-lab .lab-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pinn-lab .lab-controls > :not(.lab-seg-wrap) {
+    grid-column: 1 / -1;
+  }
+}
+
 .lab-controls h2,
 .lab-panel h2 {
   font-size: var(--step-1);

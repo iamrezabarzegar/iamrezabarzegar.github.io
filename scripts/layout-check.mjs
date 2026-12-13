@@ -26,7 +26,7 @@ console.log(`overflow check: ${paths.length} pages x ${widths.length} widths, ${
 
 let missing = 0;
 let total = 0;
-for (const p of ['/', '/projects/', '/research/spectranet/', '/lab/airfoil/', '/lab/heat/', '/lab/pinn/', '/lab/droplets/', '/about/']) {
+for (const p of ['/', '/projects/', '/engineering/thermodynamics-portfolio/', '/research/spectranet/', '/lab/airfoil/', '/lab/heat/', '/lab/pinn/', '/about/']) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(base + p, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);

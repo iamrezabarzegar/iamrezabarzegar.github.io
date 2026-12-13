@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 const base = process.argv[2] ?? 'http://127.0.0.1:4321';
 const out = process.argv[3] ?? 'test-results/screenshots';
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const pages = ['/', '/research/', '/research/spectranet/', '/research/airfoil-pinn/', '/research/pinnsight/', '/research/heated-cylinder-wake-pinn/', '/engineering/', '/engineering/crystallologic/', '/engineering/vena-contracta/', '/engineering/rankine-lab/', '/projects/', '/lab/', '/lab/airfoil/', '/lab/heat/', '/lab/droplets/', '/lab/pinn/', '/about/', '/contact/', '/404.html'];
+const pages = ['/', '/research/', '/research/spectranet/', '/research/airfoil-pinn/', '/research/pinnsight/', '/research/heated-cylinder-wake-pinn/', '/engineering/', '/engineering/crystallologic/', '/engineering/vena-contracta/', '/engineering/rankine-lab/', '/engineering/thermodynamics-portfolio/', '/projects/', '/lab/', '/lab/airfoil/', '/lab/heat/', '/lab/pinn/', '/about/', '/contact/', '/404.html'];
 const sizes = (process.env.SIZES ?? '1440x900,390x844').split(',').map((s) => s.split('x').map(Number));
 const theme = process.env.THEME ?? 'dark';
 mkdirSync(out, { recursive: true });
@@ -18,7 +18,6 @@ for (const [w, h] of sizes) {
     if (only && !only.includes(p)) continue;
     await page.goto(base + p, { waitUntil: 'networkidle' });
     if (p === '/') await page.locator('[data-hero].is-live').waitFor();
-    if (p === '/lab/droplets/') await page.getByText(/^Done:/).waitFor();
     await page.evaluate(async () => {
       for (const image of document.images) image.loading = 'eager';
       await Promise.all([document.fonts.ready, ...[...document.images].map((image) => image.decode())]);
