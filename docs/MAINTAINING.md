@@ -47,6 +47,12 @@ pages say that nothing there is peer reviewed. Update both the page and the YAML
 `BarChart.astro` draws reported values from zero on a linear axis and always includes a data table. Diagrams are schematic and should
 not contain hosts, endpoints, credentials or business data.
 
+## Math in page templates
+
+In `.astro` files, pass TeX to `<Tex>` as a raw template literal: `expr={String.raw`\frac{a}{b}`}`. A plain quoted attribute
+processes backslash escapes, so `\frac` would arrive as a form feed followed by `rac` and fail the build. In YAML content, write math
+between `$` signs as usual.
+
 ## The Lab
 
 The numerical code lives in `src/lib/` and is shared by the Lab, the hero and the unit tests. Any change there should keep
