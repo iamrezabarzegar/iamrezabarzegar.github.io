@@ -1,0 +1,26 @@
+title: Blind Physics-Informed ConvRNN Simulator of Two-Droplet Collision
+short: 'PI-CRNN: a blind simulator of droplet collision'
+summary: 'Can a network that never sees a solution simulate a whole droplet collision? For one planar head-on case ($We$ = 75, $Re$ = 150) it does: through coalescence, spreading into a thin sheet, recoil and damped capillary oscillation to $t^*$ = 48, trained only on the residuals of its own discretized equations.'
+section: research
+group: Lab research · Fluid Mechanics Lab
+categories:
+- research
+- sciml
+- cfd
+period: Aug 2026 – present
+sort: 2026-08
+status: In progress · unpublished
+custom: true
+featured: 1
+stack:
+- PyTorch
+- ConvLSTM / U-Net
+- Cahn–Hilliard phase field
+- Basilisk (VOF)
+result:
+  value: 0.036 · 0.092 · 0.050
+  label: Shape error against the exact discrete solution over $t^*$ 1–16, 16–32 and 32–48
+related:
+- rans-eddy-viscosity-fitting
+- heated-cylinder-wake-pinn
+- pinnsight

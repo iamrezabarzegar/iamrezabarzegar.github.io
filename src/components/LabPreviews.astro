@@ -1,0 +1,119 @@
+---
+/**
+ * Small previews for the Lab entry points, computed at build time with the same code the demos run.
+ */
+import { generateNaca4, parseNaca4 } from '../lib/naca';
+import { resampleLoop, solvePanels, surfaceCp } from '../lib/aero';
+import { CahnHilliard, nextDt } from '../lib/cahnHilliard';
+import { zeroContour } from '../lib/geometry';
+import { Pinn, exact } from '../lib/pinn';
+
+interface Props {
+  kind: 'airfoil' | 'droplets' | 'pinn';
+}
+const { kind } = Astro.props;
+const W = 320;
+const H = 180;
+let paths: { d: string; cls: string }[] = [];
+let label = '';
+
+if (kind === 'airfoil') {
+  const sol = solvePanels(resampleLoop(generateNaca4(parseNaca4('4412')), 130), (4 * Math.PI) / 180);
+  const { upper, lower } = surfaceCp(sol);
+  const sx = (x: number) => 20 + x * (W - 40);
+  const sy = (cp: number) => 20 + ((cp + 2.2) / 3.4) * (H - 40);
+  const line = (pts: { x: number; cp: number }[]) => 'M' + pts.map((p) => `${sx(p.x).toFixed(1)} ${sy(p.cp).toFixed(1)}`).join('L');
+  paths = [
+    { d: `M20 ${sy(0)}L${W - 20} ${sy(0)}`, cls: 'axis' },
+    { d: line(upper), cls: 'a' },
+    { d: line(lower), cls: 'b' },
+  ];
+  label = `NACA 4412 at 4°: surface pressure from the panel method, C_L = ${sol.cl.toFixed(2)}`;
+} else if (kind === 'droplets') {
+  const ch = new CahnHilliard({ n: 128, eps: 0.012 });
+  ch.initDrops({ r1: 0.15, r2: 0.11, gap: -0.01 });
+  const snaps: number[][][] = [];
+  const times = [0, 0.02, 0.3];
+  let dt = 2e-6;
+  for (const T of times) {
+    while (ch.time < T) {
+      ch.step(dt);
+      dt = nextDt(dt, 1e-3);
+    }
+    snaps.push(zeroContour(ch.phi, 128).map((s) => [...s]));
+  }
+  const s = 300;
+  const ox = (W - 0.62 * s) / 2 - 0.19 * s;
+  paths = snaps.map((segs, i) => ({
+    d: segs.map(([a, b, c, d]) => `M${(ox + a * s).toFixed(1)} ${(H / 2 + (b - 0.5) * s).toFixed(1)}L${(ox + c * s).toFixed(1)} ${(H / 2 + (d - 0.5) * s).toFixed(1)}`).join(''),
+    cls: ['c0', 'c1', 'c2'][i],
+  }));
+  label = 'Two drops relaxing under the Cahn–Hilliard equation: interfaces at three times';
+} else {
+  const net = new Pinn({ width: 20, depth: 2, seed: 0, points: 50, icWeight: 1 });
+  for (let k = 0; k < 1500; k++) net.stepAdam(0.01);
+  const sx = (t: number) => 20 + t * (W - 40);
+  const sy = (u: number) => H - 20 - ((u - 0.8) / 0.4) * (H - 40);
+  const xs = Array.from({ length: 81 }, (_, i) => i / 80);
+  paths = [
+    { d: 'M' + xs.map((t) => `${sx(t).toFixed(1)} ${sy(exact(t)).toFixed(1)}`).join('L'), cls: 'ex' },
+    { d: 'M' + xs.map((t) => `${sx(t).toFixed(1)} ${sy(net.predict(t)[0]).toFixed(1)}`).join('L'), cls: 'nn' },
+  ];
+  label = `A physics-informed network after 1,500 Adam steps against the exact solution; RMSE ${net.error().rmse.toExponential(1)}`;
+}
+---
+<svg class="lp" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+  {paths.map((p) => <path d={p.d} class={p.cls} />)}
+</svg>
+
+<style>
+  .lp {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  path {
+    fill: none;
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .axis {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+  }
+
+  .a {
+    stroke: var(--accent);
+  }
+
+  .b {
+    stroke: var(--blue);
+  }
+
+  .c0 {
+    stroke: var(--muted);
+    stroke-dasharray: 3 3;
+  }
+
+  .c1 {
+    stroke: var(--blue);
+  }
+
+  .c2 {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .ex {
+    stroke: var(--muted);
+    stroke-width: 4;
+    stroke-opacity: 0.45;
+  }
+
+  .nn {
+    stroke: var(--accent);
+    stroke-dasharray: 5 3;
+  }
+</style>

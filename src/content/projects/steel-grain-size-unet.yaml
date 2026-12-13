@@ -1,0 +1,45 @@
+title: Steel Grain-Size Estimation with a U-Net
+short: Steel grain size with a U-Net
+summary: 'A PyTorch U-Net that segments grain interiors in steel micrographs and converts the connected regions into an ASTM E112 planimetric grain-size number. With the saved weights the default image reproduces the archived result: 17 regions and G = 7.07.'
+section: research
+group: Course project · Materials Science
+instructor: M.R. Movahhedy
+categories:
+- sciml
+- tools
+period: Feb 2026
+sort: 2026-02
+status: Prototype · complete
+stack:
+- Python
+- PyTorch
+- OpenCV
+- NumPy
+result:
+  value: G = 7.07
+  label: Reproduced from the saved weights on the default tile (17 regions)
+facts:
+- value: '480'
+  label: micrograph and mask pairs used for training
+- value: '6.12'
+  label: G for the same tile at the dataset’s stated pixel scale
+- value: 14 of 17
+  label: regions touching the border in the default tile
+links:
+  repo: https://github.com/iamrezabarzegar/Steel-Grain-Size-Estimation
+  report: https://github.com/iamrezabarzegar/Steel-Grain-Size-Estimation/blob/main/docs/Steel%20Grain-Size%20Estimation%20-%20Project%20Report.pdf
+sections:
+- heading: Data and method
+  body: |-
+    The model was trained on the 480 micrograph and mask pairs of the Real Grains set in Peter Warren's Kaggle dataset (Warren et al., 2023): optical micrographs of additively manufactured 316L stainless steel with manually segmented grain interiors. Images are resized to 256 × 256, a U-Net with three downsampling and three upsampling stages predicts a foreground probability for every pixel, and the counting step thresholds it at 0.5, cleans it with a 3 × 3 opening and labels the connected regions. For $n$ regions in a field of area $A$ (mm²):
+
+    $$N_A = \frac{n}{A}, \qquad G = 3.321928\,\log_{10} N_A - 2.954$$
+- heading: The pixel scale decides the answer
+  body: The code assumes 0.5 µm per resized pixel, so one image covers 0.016384 mm² and the default tile gives G = 7.07. The dataset description gives 2.25 pixels per micrometer at the original resolution; on that scale each resized pixel spans 0.694 µm, the field covers 0.0316 mm², and the same 17 regions give G = 6.12. A grain-size number is only as good as its length calibration, and the README and report now state both values.
+limitations:
+- The physical area depends on the pixel scale; the dataset’s own scale gives a grain-size number about one unit lower.
+- Border-touching regions count as whole grains; a planimetric measurement needs a counting frame, a border rule and several fields.
+- The training split is random at the tile level and the split of the saved checkpoint is not recorded, so there is no held-out segmentation score.
+related:
+- spectranet
+- crystallologic

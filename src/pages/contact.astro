@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { site } from '../data/site';
+---
+<Base title="Contact" description="Contact Reza Barzegar by email for research collaborations, internships and engineering work; links to GitHub, LinkedIn and ORCID.">
+  <section class="wrap page">
+    <SectionHead level={1} kicker="Contact" title="Get in touch">
+      <p>Email is the most reliable way to reach me. I read messages in English and Persian.</p>
+    </SectionHead>
+    <div class="grid">
+      <div class="primary">
+        <p class="meta">Email</p>
+        <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <p class="text-2">Sharif University of Technology address. I'm in Tehran (UTC+3:30).</p>
+      </div>
+      <dl class="topics">
+        <div><dt>Research</dt><dd>Internships and remote collaborations in CFD, multiphase flow, turbulence modeling and scientific machine learning.</dd></div>
+        <div><dt>Engineering</dt><dd>Full-stack platforms, engineering and scientific software, data migrations and system integration.</dd></div>
+        <div><dt>Teaching</dt><dd>Programming and astrophysics teaching, and mentoring student projects.</dd></div>
+      </dl>
+    </div>
+    <ul class="profiles">
+      <li><a class="ext" href={site.links.github} rel="me">GitHub · iamrezabarzegar</a></li>
+      <li><a class="ext" href={site.links.linkedin} rel="me">LinkedIn · iamrezabarzegar</a></li>
+      <li><a class="ext" href={site.links.orcid} rel="me">ORCID · 0009-0002-7472-6077</a></li>
+    </ul>
+    <p class="meta privacy">This site has no contact form, no analytics and no cookies.</p>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) var(--space-9);
+  }
+
+  .page :global(.sh-title) {
+    font-size: var(--step-4);
+  }
+
+  .grid {
+    display: grid;
+    gap: 2.5rem 4rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .primary {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+
+  .mail {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1rem + 1.6vw, 2.1rem);
+    word-break: break-word;
+  }
+
+  .topics {
+    margin: 0;
+    display: grid;
+    border-top: 1px solid var(--border);
+  }
+
+  .topics div {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topics dt {
+    font-weight: 600;
+  }
+
+  .topics dd {
+    margin: 0.2rem 0 0;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  .profiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .profiles a {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+  }
+
+  .privacy {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

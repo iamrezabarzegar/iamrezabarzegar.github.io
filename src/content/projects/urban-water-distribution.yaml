@@ -1,0 +1,54 @@
+title: 'Urban Water Distribution: Python Hydraulic Solver and Network Design'
+short: Urban water distribution
+summary: A Python/SciPy network solver (Hazen–Williams losses, PCHIP pump curves, valve logic) that agrees with an independent EPANET 2.2 model within 0.21 m at all seven junctions, followed by a 341-junction, 88.65 km network design for Yousefabad, Tehran, with a 24-hour simulation.
+section: engineering
+group: Course project · Water Conveyance Systems
+instructor: Mohamad Ali Bijarchi
+categories:
+- cfd
+- tools
+period: Jun 2026 – Jul 2026
+sort: 2026-07
+status: Complete · two input errors documented
+stack:
+- Python
+- SciPy
+- EPANET 2.2
+- Bentley WaterGEMS
+- Open-Elevation API
+result:
+  value: 0.21 m
+  label: Largest head difference from an independent EPANET 2.2 model at the seven junctions
+facts:
+- value: 341 / 598
+  label: junctions and pipes in the Yousefabad network
+- value: 88.65 km
+  label: of assigned pipe length
+- value: ≈ 94,300
+  label: design population after 25 years
+links:
+  repo: https://github.com/iamrezabarzegar/Urban-Water-Distribution
+  report: https://github.com/iamrezabarzegar/Urban-Water-Distribution/blob/main/docs/Urban%20Water%20Distribution%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/urban-water-distribution/phase-2-pressure-map.png
+  alt: Pressure head at the 341 junctions of the final model at 00:00 and at 18:00
+sections:
+- heading: 'Phase 1: a solver checked against EPANET'
+  body: |-
+    For a looped benchmark of seven junctions and fourteen pipes with two pumps, a tank and a pressure-reducing valve, the solver writes the energy equation for every pipe with Hazen–Williams losses, describes one pump by a power-law curve and the other by a PCHIP interpolation, applies a rule for the valve and solves the nonlinear system with SciPy's least squares:
+
+    $$h_f = \frac{10.67\,L}{C^{1.852} D^{4.8704}}\,Q^{1.852}$$
+
+    An independent EPANET 2.2 model of the network as specified agrees within 0.21 m at all seven junctions. The saved WaterGEMS model of the same network does not: its second pump is connected in reverse, and its heads lie 56 to 60 m lower. Even the correct solution gives negative pressure at six of seven junctions, so the network as specified cannot deliver its 210 L/s.
+- heading: 'Phase 2: the Yousefabad network'
+  body: A gravity network of 341 junctions and 598 pipes for a population of 70,000 today and about 94,300 after 25 years (240 L per person per day; 262 L/s on average, 393 L/s on the maximum day), with a 24-hour extended-period simulation. Junction elevations were fetched for every point of the layout with a script that queries the Open-Elevation API and falls back to OpenTopoData. The review I made for the report found that the saved model imported those elevations as feet, which compresses the 171 m relief of the terrain to 52 m; at the evening peak 141 of the 341 junctions fall below 20 m of pressure head.
+figures:
+- src: ../../assets/projects/urban-water-distribution/phase-1-junction-heads.png
+  alt: Junction heads from the Python solver, EPANET 2.2 and the saved WaterGEMS model
+  caption: 'Phase 1 junction heads: the Python solver and EPANET 2.2 agree; the saved WaterGEMS model, with a reversed pump, does not.'
+  after: 0
+limitations:
+- 'The files are a starting point, not a finished design: the saved models carry the reversed pump and the feet-for-meters elevation import described above.'
+related:
+- vena-contracta
+- geothermal-orc

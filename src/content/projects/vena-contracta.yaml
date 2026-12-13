@@ -1,0 +1,79 @@
+title: Vena Contracta and Sudden-Contraction Losses
+short: Vena contracta and contraction losses
+summary: An ANSYS Fluent k–ω SST study of turbulent water flow through a sharp 40 → 20 mm pipe contraction at $Re$ = 50,000, with a three-mesh study up to 2.23 million elements. A fine-mesh re-analysis gives a loss coefficient of 0.41 to 0.46, above three published correlations.
+section: engineering
+group: Course project · Fluid Mechanics II
+instructor: Maryam Kamran
+categories:
+- cfd
+period: Jun 2026 – Jul 2026
+sort: 2026-06
+status: Complete · corrected after re-analysis
+featured: 6
+stack:
+- ANSYS Fluent
+- k–ω SST
+result:
+  value: K = 0.41–0.46
+  label: 'Contraction loss coefficient on the fine mesh (published correlations: 0.32–0.40)'
+facts:
+- value: 2.23 M
+  label: elements on the finest of three hexahedral meshes
+- value: 7.24 m/s
+  label: peak velocity in the vena contracta
+- value: 5.2–5.8 kPa
+  label: contraction loss, depending on the kinetic-energy factor
+links:
+  repo: https://github.com/iamrezabarzegar/Vena-Contracta-Contraction-Losses
+  report: https://github.com/iamrezabarzegar/Vena-Contracta-Contraction-Losses/blob/main/docs/Vena%20Contracta%20and%20Contraction%20Losses%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/vena-contracta/velocity-at-the-step.png
+  alt: Velocity magnitude on the symmetry plane around the step, showing the jet contracting downstream of the sharp edge
+sections:
+- heading: Loss definition
+  body: |-
+    The flow separates at the sharp edge and contracts into a vena contracta, where the velocity peaks at 7.24 m/s, before it re-expands to fill the small pipe. The loss is the static-pressure drop across the step minus the rise in dynamic pressure, referred to the small-pipe velocity:
+
+    $$\Delta p_{loss} = \Delta p_{step} - \frac{\rho}{2}\left(\alpha_2 V_2^2 - \alpha_1 V_1^2\right), \qquad K = \frac{\Delta p_{loss}}{\rho V_2^2/2}$$
+
+    Extrapolating the fully developed pressure lines of both pipes to the step on the fine mesh gives a step drop of 17.7 kPa, which leaves 5.8 kPa ($K$ = 0.46) with uniform-velocity kinetic energy and 5.2 kPa ($K$ = 0.41) with a kinetic-energy factor of 1.06.
+- heading: Comparison and correction
+  body: In the course report I gave 4.30 kPa and $K$ = 0.342, within 9% of the Crane estimate. Re-reading the fine-mesh pressure for the rewritten report, I could not reproduce that value. A hand pressure budget with smooth-pipe friction leaves 6.2 kPa for the contraction and the developing flow around it, which supports the higher estimate, and the report now says so.
+  table:
+    head:
+    - Source
+    - Basis
+    - K
+    rows:
+    - - White
+      - 0.42 (1 − D₂²/D₁²)
+      - '0.315'
+    - - Crane
+      - 0.5 (1 − D₂²/D₁²)
+      - '0.375'
+    - - Idelchik
+      - 0.5 (1 − A₂/A₁)^(3/4)
+      - '0.403'
+    - - My course report
+      - linear extrapolation
+      - '0.342'
+    - - This study, α = 1
+      - extrapolation to the step
+      - '0.464'
+    - - This study, α = 1.058
+      - extrapolation to the step
+      - '0.409'
+    numeric:
+    - 2
+figures:
+- src: ../../assets/projects/vena-contracta/centerline-pressure.png
+  alt: Static gauge pressure along the pipe axis with the pressure lines of both pipes extrapolated to the step
+  caption: Centerline pressure with the fully developed pressure lines of both pipes extrapolated to the step.
+  after: 0
+limitations:
+- The continuity residual leveled off near 3 × 10⁻³.
+- One turbulence model.
+- The loss coefficient depends on how the pressure lines are extrapolated and on the kinetic-energy factor.
+related:
+- crossflow-heat-transfer
+- rans-eddy-viscosity-fitting

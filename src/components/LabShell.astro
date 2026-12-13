@@ -1,0 +1,62 @@
+---
+import Breadcrumb from './Breadcrumb.astro';
+import '../styles/lab.css';
+interface Props {
+  title: string;
+  short: string;
+  kicker: string;
+}
+const { title, short, kicker } = Astro.props;
+---
+<section class="wrap lab-page">
+  <Breadcrumb trail={[{ href: '/', label: 'Home' }, { href: '/lab/', label: 'Lab' }, { href: Astro.url.pathname, label: short }]} />
+  <p class="kicker"><span class="idx">Computational Lab</span><span>{kicker}</span></p>
+  <h1>{title}</h1>
+  <div class="lede"><slot name="intro" /></div>
+  <noscript><p class="noscript">This demonstration computes in your browser and needs JavaScript. The model and its limits are described below.</p></noscript>
+  <slot />
+  <div class="lab-notes">
+    <slot name="notes" />
+  </div>
+</section>
+
+<style>
+  .lab-page {
+    padding-block: clamp(2rem, 5vw, 3.5rem) var(--space-9);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    margin: 0.9rem 0 1rem;
+    max-width: 22ch;
+  }
+
+  .lede {
+    max-width: 70ch;
+  }
+
+  .noscript {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--warm);
+  }
+
+  .lab-notes {
+    display: grid;
+    gap: 2rem 3rem;
+    margin-top: var(--space-8);
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .lab-notes :global(h2) {
+    font-size: var(--step-1);
+    margin-bottom: 0.75rem;
+  }
+
+  @media (min-width: 900px) {
+    .lab-notes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

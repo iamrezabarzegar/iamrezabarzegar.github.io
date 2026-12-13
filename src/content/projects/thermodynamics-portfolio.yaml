@@ -1,0 +1,74 @@
+title: Computational Thermodynamics Portfolio
+short: Computational thermodynamics portfolio
+summary: 'Six Thermodynamics II project series in MATLAB, EES and REFPROP: reheat Rankine and dual cycles, a transient reciprocating compressor, R134a refrigeration and a methanol reformer. I rechecked every model independently in Python; the checks confirmed most results to the printed digits and found three faults.'
+section: engineering
+group: Course project · Thermodynamics II
+instructor: Hossein Pakzad
+categories:
+- thermal
+period: Apr 2026 – Jul 2026
+sort: 2026-04
+status: Complete
+stack:
+- MATLAB
+- EES
+- NIST REFPROP
+- Python
+- CoolProp
+result:
+  value: COP 3.22
+  label: R134a cycle for 5 kW of cooling, reproduced by CoolProp to the printed digits
+facts:
+- value: 42.87%
+  label: peak reheat-cycle efficiency, near 4.2 MPa reheat pressure
+- value: 1.50 kW
+  label: compressor power at 1200 rpm (82.1% volumetric efficiency)
+- value: '3'
+  label: faults found by the independent checks
+links:
+  repo: https://github.com/iamrezabarzegar/Thermodynamics-MATLAB-EES
+  report: https://github.com/iamrezabarzegar/Thermodynamics-MATLAB-EES/blob/main/docs/Thermodynamics%20Portfolio%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/thermodynamics-portfolio/compressor-indicator-diagram.png
+  alt: Indicator diagram of the first and third cycles and the lift of the suction and discharge valves, from the saved EES integral table
+sections:
+- heading: Highlights
+  body: |-
+    - **Reheat Rankine cycle.** With the boiler at 15 MPa and both turbines fed at 500 °C, efficiency peaks near 4.2 MPa reheat pressure at 42.87%; CoolProp reproduces every point within 0.0001 percentage point.
+    - **Reciprocating compressor.** The EES model follows cylinder pressure and the lift of spring-loaded suction and discharge valves, integrated with fourth-order Runge–Kutta. A Python port reproduces the saved pressure history within 0.08%.
+    - **R134a refrigeration.** For 5 kW of cooling the base cycle has a COP of 3.22 and needs 1.55 kW of compressor power.
+    - **Methanol reformer.** Both EES codes agree with the converged equilibrium to six digits; the MATLAB curves fall in steps at high temperature, and the port showed the steps come from clipping the reaction extents in the solver, not from the chemistry.
+- heading: Independent checks
+  body: Every model was rechecked with CoolProp properties or a line-by-line Python port.
+  table:
+    head:
+    - Series
+    - Check
+    - Outcome
+    rows:
+    - - '1'
+      - Recalculation, CoolProp for nitrogen
+      - One heat value shifted by temperature calls in °C
+    - - '2'
+      - CoolProp on all ten points
+      - Within 0.0001 point; optimum near 4.2 MPa
+    - - '3'
+      - CoolProp, ideal-gas air
+      - Saved values need a 273.15 K shift
+    - - '4'
+      - Saved table, Python port
+      - 1.504 kW; polytropic exponent 1.35, not 1.465
+    - - '5'
+      - CoolProp states and sweeps
+      - Agreement to the printed digits; COP 3.22
+    - - '6'
+      - Python port, converged solution
+      - Off equilibrium from 190 °C; plateau from clipping
+figures:
+- src: ../../assets/projects/thermodynamics-portfolio/reformer-results.png
+  alt: 'Hydrogen yield, CO mole fraction and reformer heat load against temperature: saved MATLAB result and converged solution'
+  caption: 'Methanol reformer: the saved MATLAB result against the converged equilibrium solution.'
+  after: 0
+related:
+- geothermal-orc
+- rankine-lab

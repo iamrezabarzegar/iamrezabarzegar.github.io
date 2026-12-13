@@ -1,0 +1,50 @@
+title: 'Routine: Local-First Life and Activity Tracker'
+short: 'Routine: local-first tracker'
+summary: A 13-page tracker for work, habits, focus, training, health, study, money and a journal that keeps every record in one SQLite file on your own machine, with local sign-in, CSRF protection and JSON import and export.
+section: projects
+group: Personal software
+categories:
+- software
+- open-source
+period: Aug 2026 – Sep 2026
+sort: 2026-08
+status: Complete
+featured: 1
+stack:
+- React 19
+- TypeScript
+- Node.js (built-in SQLite)
+- Vite
+- GitHub Actions
+result:
+  value: 13 of 13
+  label: API tests pass in continuous integration
+facts:
+- value: '13'
+  label: pages, from Today to Insights
+- value: 1 file
+  label: all data in one local SQLite database
+- value: 2 calendars
+  label: Gregorian and Persian (Jalali) dates
+links:
+  repo: https://github.com/iamrezabarzegar/Routine
+  report: https://github.com/iamrezabarzegar/Routine/blob/main/docs/Routine%20-%20Project%20Report.pdf
+cover:
+  src: ../../assets/projects/routine/today-dashboard.png
+  alt: 'The Today page of Routine in the dark theme: a sidebar with 13 pages, summary cards for focus time, habits, training and sleep, today’s habits, a focus timer and a seven-day activity chart'
+sections:
+- heading: What it does
+  body: I built Routine to plan the day and review what I had logged without spreading it across several apps. The Today page pulls the day together, the other pages hold the detailed records (habits, tasks and projects, focus sessions, journal, gym, sports, health, learning, goals, finance), and Insights looks across all of them. A command palette opens from any page, and dates show in the Gregorian calendar, the Persian calendar or both.
+- heading: Architecture
+  body: The API is plain Node.js with its built-in SQLite module and listens on 127.0.0.1 by default, so the data never leaves the machine. Sign-in is local, state-changing requests are protected against cross-site request forgery, and the whole database can be exported and restored as JSON. The React 19 and TypeScript interface is built with Vite, and continuous integration runs the API tests on every push.
+figures:
+- src: ../../assets/projects/routine/insights-heatmap-and-time-split.png
+  alt: 'The Insights page: summary cards, a year heatmap with 140 active days, a stacked bar chart of focus hours and a donut chart of the total split'
+  caption: 'Insights over 90 days of fictional demo data: a year heatmap and tracked focus time.'
+  after: 0
+limitations:
+- The tests check the API, not the interface; browser behavior and accessibility have no automated tests.
+- Rate limits live in memory and reset when the server restarts, which suits a single-user local app only.
+related:
+- otp-auth-api
+- payments-dashboard
