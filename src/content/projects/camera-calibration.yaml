@@ -43,5 +43,3 @@ figures:
 limitations:
 - The synthetic runs show the calibration behaves correctly when the answer is known; they do not measure the accuracy of a physical camera.
 - Small reprojection residuals can coexist with errors in individual distortion coefficients, which partly compensate each other.
-related:
-- f1tenth-autonomous-racing

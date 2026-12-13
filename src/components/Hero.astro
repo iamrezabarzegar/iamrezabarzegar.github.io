@@ -1,71 +1,71 @@
 ---
 import { computeFlow, pathOf, VIEW } from '../lib/heroflow';
 import { simplify } from '../lib/geometry';
-import { site } from '../data/site';
+import Mark from './Mark.astro';
 
-const flow = computeFlow(5, 40);
-const lines = flow.lines.map((l) => pathOf(simplify(l.pts, 0.006)));
+const flow = computeFlow(5, 28);
+const lines = flow.lines.map((l) => pathOf(simplify(l.pts, 0.008)));
 const body = pathOf(flow.body, true);
 const vb = `${VIEW.x0} ${-VIEW.y1} ${VIEW.x1 - VIEW.x0} ${VIEW.y1 - VIEW.y0}`;
 ---
 <section class="hero" aria-labelledby="hero-name">
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <p class="kicker"><span class="idx">Mechanical Engineering</span><span>Sharif University of Technology</span></p>
-      <h1 id="hero-name">Reza Barzegar</h1>
-      <p class="statement">Engineering at the intersection of physics and computation.</p>
-      <p class="lede">
-        I'm a mechanical engineering student and an undergraduate researcher in the Fluid Mechanics Lab at Sharif University of Technology.
-        I work on computational fluid dynamics and physics-informed machine learning, and I build engineering software. Most of my research
-        looks for the places where a model that fits its training metric still gets the physics wrong, and builds the checks that catch it.
-      </p>
-      <div class="cta">
-        <a class="btn btn--primary" href="/research/">Explore research</a>
-        <a class="btn" href="#selected-work">Selected work</a>
+  <div class="wrap">
+    <div class="identity">
+      <div>
+        <p class="kicker"><span class="idx">Mechanical Engineering</span><span>Sharif University of Technology</span></p>
+        <h1 id="hero-name">Reza Barzegar</h1>
       </div>
-      <ul class="profiles" aria-label="Profiles and contact">
-        <li><a class="ext" href={site.links.github} rel="me">GitHub</a></li>
-        <li><a class="ext" href={site.links.linkedin} rel="me">LinkedIn</a></li>
-        <li><a class="ext" href={site.links.orcid} rel="me">ORCID</a></li>
-        <li><a href={`mailto:${site.email}`}>Email</a></li>
-      </ul>
+      <div class="intro">
+        <p class="statement">Physics, computation and engineering software.</p>
+        <p class="lede">Undergraduate researcher working in computational fluid dynamics, scientific machine learning and numerical methods.</p>
+        <div class="cta">
+          <a class="btn btn--primary" href="#selected-work">Selected work <span aria-hidden="true">↓</span></a>
+          <a class="btn" href="/lab/">Open the Lab <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
     </div>
 
     <figure class="hero-viz" data-hero>
-      <div class="stage grid-bg" data-stage>
+      <div class="instrument-head">
+        <div class="instrument-name"><Mark size={24} /><span>Joukowski airfoil</span></div>
+        <p class="meta">Exact potential flow</p>
+        <div class="readouts" aria-label="Angle of attack and lift coefficient">
+          <span>α <b data-alpha-out>5.0°</b></span>
+          <span>C<sub>L</sub> <b data-cl-out>{flow.cl.toFixed(2)}</b></span>
+        </div>
+      </div>
+      <div class="stage grid-bg" data-stage role="group" aria-label="Airfoil flow field">
         <canvas aria-hidden="true"></canvas>
         <svg viewBox={vb} preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="flow-title flow-desc">
-          <title id="flow-title">Streamlines of an exact potential flow around a cambered section</title>
-          <desc id="flow-desc">Smooth streamlines from the left bend over and under a cambered Joukowski section pitched at five degrees; they crowd together over the upper surface, where the flow is fastest.</desc>
+          <title id="flow-title">Exact inviscid flow around a cambered Joukowski airfoil</title>
+          <desc id="flow-desc">A section in a horizontal free stream. Streamlines bend around the surface and crowd together above it at positive incidence.</desc>
           <g class="streams" data-streams>
             {lines.map((d) => <path d={d} />)}
           </g>
           <path class="body" d={body} data-body />
         </svg>
-        <p class="tag tl meta" aria-hidden="true">Potential flow · Joukowski section</p>
-        <p class="tag br meta" aria-hidden="true">α <span data-alpha-out>5.0°</span> · C<sub>L</sub> <span data-cl-out>{flow.cl.toFixed(2)}</span> exact</p>
-        <p class="tag probe meta" data-probe hidden></p>
-        <div class="legend meta" data-legend hidden aria-hidden="true">
-          <span class="sw suction"></span>suction, C<sub>p</sub> &lt; 0
-          <span class="sw stag"></span>stagnation side, C<sub>p</sub> &gt; 0
-        </div>
+        <div class="legend meta" data-legend hidden aria-hidden="true"></div>
+        <p class="probe meta" data-probe hidden></p>
       </div>
-      <div class="controls no-print">
+      <div class="controls no-print" data-controls>
         <label class="alpha">
-          <span class="meta">Angle of attack</span>
+          <span>Angle of attack</span>
           <input type="range" min="-2" max="10" step="0.5" value="5" data-alpha aria-valuetext="5 degrees" />
         </label>
-        <div class="seg" role="group" aria-label="View">
+        <div class="seg" role="group" aria-label="Flow field">
           <button type="button" data-mode="timelines" aria-pressed="true">Timelines</button>
           <button type="button" data-mode="pressure" aria-pressed="false">Pressure</button>
+          <button type="button" data-mode="speed" aria-pressed="false">Speed</button>
         </div>
-        <button type="button" class="pause" data-pause aria-pressed="false">Pause</button>
+        <div class="actions">
+          <button type="button" data-pause>Pause</button>
+          <button type="button" data-reset-flow>Reset</button>
+        </div>
       </div>
-      <figcaption class="note">
-        Exact inviscid solution for a Joukowski section, computed in your browser. Lines of fluid released together
-        show the parcels over the upper surface reaching the trailing edge first. The model has no viscosity, so there is
-        no boundary layer, separation or wake.
+      <figcaption class="note" id="flow-note">
+        The airfoil sits in a steady, inviscid free stream. Timelines connect parcels released together. Hover, tap or use the arrow keys on the plot to sample local speed and pressure.
       </figcaption>
+      <span class="visually-hidden" data-flow-announcement role="status"></span>
     </figure>
   </div>
 </section>
@@ -74,278 +74,155 @@ const vb = `${VIEW.x0} ${-VIEW.y1} ${VIEW.x1 - VIEW.x0} ${VIEW.y1 - VIEW.y0}`;
   import { initHero } from '../scripts/hero';
   const root = document.querySelector<HTMLElement>('[data-hero]');
   if (root) {
-    const go = () => initHero(root);
-    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 600 });
-    else setTimeout(go, 120);
+    const start = () => initHero(root);
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 500 });
+    else setTimeout(start, 100);
   }
-  const slider = document.querySelector<HTMLInputElement>('[data-alpha]');
-  slider?.addEventListener('input', () => slider.setAttribute('aria-valuetext', `${slider.value} degrees`));
 </script>
 
 <style>
   .hero {
-    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem);
+    padding-block: clamp(2rem, 4vw, 3.65rem) clamp(2rem, 4vw, 4rem);
     border-bottom: 1px solid var(--border);
-    overflow: hidden;
+    background: radial-gradient(ellipse at 68% 28%, var(--halo), transparent 68%);
   }
 
-  .hero-grid {
+  .identity {
     display: grid;
-    gap: clamp(2rem, 4vw, 3.5rem);
+    gap: clamp(1.05rem, 2.7vw, 2.4rem);
+    margin-bottom: clamp(1.6rem, 3.6vw, 3.4rem);
     align-items: center;
   }
 
-  .hero-text {
-    display: grid;
-    gap: 1.25rem;
-    max-width: 40rem;
-  }
+  .identity .kicker { margin-bottom: .85rem; }
 
   h1 {
-    font-size: clamp(2.6rem, 1.7rem + 3.8vw, 4.6rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1;
+    font-size: clamp(2.65rem, 8.5vw, 8rem);
+    font-weight: 580;
+    letter-spacing: -.078em;
+    line-height: .96;
+    text-wrap: initial;
   }
 
-  .statement {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    line-height: 1.25;
-    color: var(--text);
-    max-width: 24ch;
-    letter-spacing: -0.01em;
-  }
-
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-  }
-
-  .profiles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.2rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.9375rem;
-  }
-
-  .profiles a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    color: var(--text-2);
-    text-decoration: none;
-  }
-
-  .profiles a:hover {
-    color: var(--accent);
-  }
+  .intro { display: grid; gap: .65rem; }
+  .statement { color: var(--text); font: 520 var(--step-2)/1.14 var(--font-display); letter-spacing: -.035em; }
+  .lede { max-width: 46ch; font-size: var(--step-0); line-height: 1.55; }
+  .cta, .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .cta { margin-top: .25rem; }
+  .cta .btn { gap: .65rem; }
 
   .hero-viz {
     margin: 0;
     min-width: 0;
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-2);
+    box-shadow: var(--instrument-shadow);
   }
+
+  .instrument-head {
+    min-height: 3.35rem;
+    padding: .5rem clamp(.75rem, 2vw, 1.35rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem .85rem;
+    align-items: center;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .instrument-name { display: inline-flex; gap: .55rem; align-items: center; font-weight: 650; color: var(--text); }
+  .instrument-head > .meta { display: none; }
+  .readouts { margin-left: auto; display: flex; gap: clamp(.5rem, 2vw, 1.85rem); font: .81rem var(--font-mono); color: var(--text-2); white-space: nowrap; }
+  .readouts b { color: var(--accent-2); font-weight: 500; }
 
   .stage {
     position: relative;
-    aspect-ratio: 4 / 3;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-2);
+    aspect-ratio: 1.41;
     overflow: hidden;
-    background-color: var(--bg-2);
+    background-color: var(--plate);
     touch-action: pan-y;
   }
 
-  .stage canvas,
-  .stage svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
+  .stage:focus-visible { outline-offset: -4px; z-index: 1; }
+  .stage canvas, .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage canvas { z-index: 1; }
+  .stage > svg { z-index: 2; pointer-events: none; }
+  .streams :global(path) { fill: none; stroke: var(--stream); stroke-opacity: .55; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  :global(.is-field) .streams :global(path) { stroke-opacity: .38; }
+  .body { fill: var(--surface-2); stroke: var(--text); stroke-width: 1.35; vector-effect: non-scaling-stroke; }
 
-  .stage canvas {
-    z-index: 1;
-    opacity: 0;
-    transition: opacity 600ms var(--ease);
-  }
-
-  :global(.is-live) .stage canvas {
-    opacity: 1;
-  }
-
-  .stage svg {
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  .streams :global(path) {
-    fill: none;
-    stroke: var(--text-2);
-    stroke-opacity: 0.34;
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-  }
-
-  :global(.is-pressure) .streams :global(path) {
-    stroke-opacity: 0.5;
-  }
-
-  .body {
-    fill: var(--surface-2);
-    stroke: var(--text);
-    stroke-width: 1.25;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .tag {
+  .legend, .probe {
     position: absolute;
     z-index: 3;
     margin: 0;
-    padding: 0.25rem 0.5rem;
-    background: color-mix(in srgb, var(--bg-2) 82%, transparent);
-    border-radius: 3px;
+    padding: .32rem .55rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-1);
     pointer-events: none;
-    white-space: nowrap;
   }
 
-  .tl {
-    top: 0.75rem;
-    left: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+  .legend { top: .65rem; right: .65rem; font-size: .73rem; }
+  .legend::before {
+    content: '';
+    display: block;
+    height: .3rem;
+    margin-bottom: .35rem;
+    background: var(--legend-ramp);
   }
 
-  .br {
-    right: 0.75rem;
-    bottom: 0.75rem;
-    color: var(--text);
-  }
-
-  .br span {
-    color: var(--accent-2);
-  }
-
-  .probe {
-    left: 0.75rem;
-    bottom: 0.75rem;
-    color: var(--text);
-  }
-
-  .legend {
-    position: absolute;
-    z-index: 3;
-    top: 0.75rem;
-    right: 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.25rem 0.5rem;
-    background: color-mix(in srgb, var(--bg-2) 82%, transparent);
-    border-radius: 3px;
-    font-size: 0.6875rem;
-  }
-
-  .legend .sw {
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    margin-left: 0.5rem;
-  }
-
-  .legend .suction {
-    background: var(--accent);
-  }
-
-  .legend .stag {
-    background: var(--warm);
-  }
+  .probe { left: .65rem; bottom: .65rem; font-size: .73rem; }
 
   .controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1.25rem;
-    margin-top: 0.9rem;
+    justify-content: space-between;
+    padding: .75rem clamp(.75rem, 2vw, 1.35rem);
+    gap: .65rem 1rem;
+    border-top: 1px solid var(--border-strong);
   }
 
-  .alpha {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex: 1 1 14rem;
-  }
+  .hero-viz:not(:global(.is-live)) .controls { visibility: hidden; }
+  :global(html:not(.js)) .controls { display: none; }
 
-  .alpha input {
-    flex: 1;
-    min-width: 8rem;
-    accent-color: var(--accent);
-    height: 32px;
-  }
-
-  .seg {
-    display: inline-flex;
+  .alpha { display: flex; align-items: center; gap: .75rem; flex: 1 1 14rem; font-size: .875rem; }
+  .alpha input { flex: 1; min-width: 4rem; max-width: 18rem; accent-color: var(--accent); height: 36px; }
+  .seg { display: flex; flex-wrap: wrap; gap: .25rem; }
+  .controls button {
+    min-height: 38px;
+    padding: .35rem .65rem;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
-    overflow: hidden;
-  }
-
-  .seg button,
-  .pause {
-    min-height: 36px;
-    padding: 0 0.8rem;
-    border: 0;
+    border-radius: var(--radius-1);
     background: transparent;
     color: var(--text-2);
-    font: 500 0.8125rem var(--font-body);
+    font: 550 .84rem var(--font-body);
     cursor: pointer;
+    transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
   }
 
-  .seg button + button {
-    border-left: 1px solid var(--border-strong);
+  .controls button:not(:disabled):hover { color: var(--accent); }
+  .seg button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .seg button[aria-pressed='true']:hover { color: var(--on-accent); }
+  .controls button:disabled { opacity: .56; cursor: default; }
+  .note { padding: .65rem clamp(.75rem, 2vw, 1.35rem); border-top: 1px solid var(--border); color: var(--muted); font-size: .84rem; line-height: 1.55; }
+
+  @media (min-width: 580px) {
+    .stage { aspect-ratio: 2.14; }
+    .instrument-head > .meta { display: block; }
   }
 
-  .seg button[aria-pressed='true'] {
-    background: var(--surface-2);
-    color: var(--text);
+  @media (min-width: 900px) {
+    .identity { grid-template-columns: minmax(0, 1fr) minmax(18rem, .51fr); gap: 2rem; }
+    h1 { font-size: clamp(3.55rem, 7.1vw, 7rem); }
+    .stage { aspect-ratio: auto; height: clamp(19rem, 28vw, 25rem); }
+    .cta .btn { padding-inline: .85rem; }
   }
 
-  .pause {
-    border: 1px solid var(--border-strong);
-    border-radius: 6px;
-  }
-
-  .seg button:hover,
-  .pause:hover {
-    color: var(--accent);
-  }
-
-  .note {
-    margin-top: 0.8rem;
-    font-size: 0.8125rem;
-    line-height: 1.55;
-    color: var(--muted);
-    max-width: 62ch;
-  }
-
-  @media (min-width: 1000px) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    }
-
-    .stage {
-      aspect-ratio: 16 / 11;
-    }
-  }
-
-  @media (min-width: 1500px) {
-    .hero-viz {
-      margin-right: calc((min(100vw, 1800px) - var(--wrap)) / -2 + var(--gutter));
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    .identity > div { animation: settle 460ms var(--ease) both; }
+    .identity > .intro { animation-delay: 50ms; }
+    @keyframes settle { from { opacity: .82; transform: translateY(6px); } }
   }
 </style>

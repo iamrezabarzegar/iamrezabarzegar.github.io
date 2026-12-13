@@ -43,10 +43,20 @@ const tickLabel = (v: number) => {
   return String(Number(v.toPrecision(3)));
 };
 
+function nearest(points: [number, number][], x: number): [number, number] | undefined {
+  let best: [number, number] | undefined;
+  for (const point of points) {
+    if (!best || Math.abs(point[0] - x) < Math.abs(best[0] - x)) best = point;
+  }
+  return best;
+}
+
 export default function LineChart(p: Props) {
   const id = useId();
   const box = useRef<HTMLElement | null>(null);
   const [W, setW] = useState(560);
+  const [inspect, setInspect] = useState(false);
+  const [sample, setSample] = useState(0);
   useEffect(() => {
     const el = box.current;
     if (!el) return undefined;
@@ -98,6 +108,9 @@ export default function LineChart(p: Props) {
     return d;
   };
   const c = p.colors;
+  const values = inspect ? [...new Set(xs)].sort((a, b) => a - b) : [];
+  const index = Math.min(sample, values.length - 1);
+  const reference = values[index];
   return (
     <figure className="lab-chart" ref={box}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t`}>
@@ -142,6 +155,9 @@ export default function LineChart(p: Props) {
             </g>
           ))}
           {p.point && <circle cx={sx(p.point.x)} cy={syRaw(p.point.y)} r={5} fill="none" stroke={p.point.color} strokeWidth={2} />}
+          {reference !== undefined && (
+            <line x1={sx(reference)} x2={sx(reference)} y1={m.t} y2={H - m.b} stroke={c['text-2']} strokeDasharray="3 4" />
+          )}
         </g>
       </svg>
       <figcaption className="lab-legend">
@@ -152,6 +168,28 @@ export default function LineChart(p: Props) {
           </span>
         ))}
       </figcaption>
+      {all.length > 0 && (
+        <details className="lab-chart-data" onToggle={(event) => setInspect(event.currentTarget.open)}>
+          <summary>Inspect plot data<span className="visually-hidden"> for {p.title}</span></summary>
+          {reference !== undefined && (
+            <>
+              <label>
+                <span>Sample by {p.xLabel}</span>
+                <input type="range" min={0} max={values.length - 1} value={index} aria-valuetext={tickLabel(reference)} onChange={(event) => setSample(Number(event.target.value))} />
+              </label>
+              <table aria-label="Nearest recorded point in each series">
+                <thead><tr><th scope="col">Series</th><th scope="col">{p.xLabel}</th><th scope="col">{p.yLabel}</th></tr></thead>
+                <tbody>
+                  {p.series.map((series) => {
+                    const match = nearest(series.points.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y) && (!p.logY || y > 0)), reference);
+                    return match && <tr key={series.label}><th scope="row">{series.label}</th><td>{match[0].toPrecision(5)}</td><td>{match[1].toPrecision(5)}</td></tr>;
+                  })}
+                </tbody>
+              </table>
+            </>
+          )}
+        </details>
+      )}
     </figure>
   );
 }

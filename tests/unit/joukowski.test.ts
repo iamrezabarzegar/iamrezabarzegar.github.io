@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { circulation, liftCoefficient, makeSection, surface, velocity, traceStreamline } from '../../src/lib/joukowski';
 import { resampleLoop, solvePanels } from '../../src/lib/aero';
+import { sampleFlow, C4 } from '../../src/lib/heroflow';
 import type { Point } from '../../src/lib/naca';
 
 const s = makeSection(-0.1, 0.08, 1);
@@ -48,6 +49,13 @@ describe('exact Joukowski flow', () => {
     const v = velocity(s, 3 * deg, -400, 300)!;
     expect(Math.abs(v[0] - Math.cos(3 * deg))).toBeLessThan(1e-3);
     expect(Math.abs(v[1] - Math.sin(3 * deg))).toBeLessThan(1e-3);
+  });
+
+  it('uses a zero pressure coefficient in the far-field limit and masks the solid', () => {
+    const far = sampleFlow(4 * deg, -4000, 3000)!;
+    expect(far.speed).toBeCloseTo(1, 3);
+    expect(far.pressure).toBeCloseTo(0, 3);
+    expect(sampleFlow(4 * deg, ...C4)).toBeNull();
   });
 
   it('moves upper-surface parcels past the section faster than lower-surface ones', () => {

@@ -7,14 +7,16 @@ import { resampleLoop, solvePanels, surfaceCp } from '../lib/aero';
 import { CahnHilliard, nextDt } from '../lib/cahnHilliard';
 import { zeroContour } from '../lib/geometry';
 import { Pinn, exact } from '../lib/pinn';
+import { heatModes, temperatureAt } from '../lib/heat';
+import { css, diverging } from '../lib/colormap';
 
 interface Props {
-  kind: 'airfoil' | 'droplets' | 'pinn';
+  kind: 'airfoil' | 'droplets' | 'pinn' | 'heat';
 }
 const { kind } = Astro.props;
 const W = 320;
 const H = 180;
-let paths: { d: string; cls: string }[] = [];
+let paths: { d: string; cls?: string; stroke?: string }[] = [];
 let label = '';
 
 if (kind === 'airfoil') {
@@ -49,6 +51,20 @@ if (kind === 'airfoil') {
     cls: ['c0', 'c1', 'c2'][i],
   }));
   label = 'Two drops relaxing under the Cahn–Hilliard equation: interfaces at three times';
+} else if (kind === 'heat') {
+  const n = 36;
+  const modes = heatModes(0.0015, 4, 0.6);
+  const values = Float64Array.from({ length: n * n }, (_, i) =>
+    temperatureAt((i % n) / (n - 1), 1 - Math.floor(i / n) / (n - 1), modes),
+  );
+  paths = [-7, -4, -1, 2, 5, 8, 11].map((level) => ({
+    d: zeroContour(values.map((value) => value - level), n)
+      .map(([x1, y1, x2, y2]) => `M${(85 + x1 * 150).toFixed(1)} ${(15 + y1 * 150).toFixed(1)}L${(85 + x2 * 150).toFixed(1)} ${(15 + y2 * 150).toFixed(1)}`)
+      .join(''),
+    stroke: css(diverging(0.5 + level / 28)),
+  }));
+  paths.unshift({ d: 'M85 15H235V165H85Z', cls: 'axis' });
+  label = 'Temperature contours from the analytical two-mode square-plate heat equation solution after four seconds';
 } else {
   const net = new Pinn({ width: 20, depth: 2, seed: 0, points: 50, icWeight: 1 });
   for (let k = 0; k < 1500; k++) net.stepAdam(0.01);
@@ -63,7 +79,7 @@ if (kind === 'airfoil') {
 }
 ---
 <svg class="lp" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-  {paths.map((p) => <path d={p.d} class={p.cls} />)}
+  {paths.map((p) => <path d={p.d} class={p.cls} stroke={p.stroke} />)}
 </svg>
 
 <style>

@@ -84,6 +84,9 @@ export default function DropletLab() {
   const [runs, setRuns] = useState<Frame[][]>([[], []]);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [active, setActive] = useState({ r1, r2, gap, eps, accuracy, compare });
+  const plots = useRef<HTMLDivElement | null>(null);
   const workers = useRef<Worker[]>([]);
   const runId = useRef(0);
 
@@ -105,6 +108,7 @@ export default function DropletLab() {
 
   const start = () => {
     runId.current += 1;
+    setActive({ r1, r2, gap, eps, accuracy, compare });
     setRuns([[], []]);
     setIdx(0);
     setPlaying(!reduce);
@@ -123,18 +127,21 @@ export default function DropletLab() {
   const b = runs[1];
   const ready = a.filter(Boolean).length;
   useEffect(() => {
-    if (!playing) return;
+    const node = plots.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!playing || !visible) return;
     const id = window.setInterval(() => {
-      setIdx((i) => {
-        if (i + 1 >= ready) {
-          if (ready >= FRAMES + 1) setPlaying(false);
-          return i;
-        }
-        return i + 1;
-      });
+      if (document.hidden) return;
+      if (idx + 1 < ready) setIdx(idx + 1);
+      else if (ready > FRAMES) setPlaying(false);
     }, 60);
     return () => window.clearInterval(id);
-  }, [playing, ready]);
+  }, [playing, visible, idx, ready]);
 
   const fa = a[Math.min(idx, ready - 1)];
   const fb = b[Math.min(idx, b.filter(Boolean).length - 1)];
@@ -142,7 +149,8 @@ export default function DropletLab() {
     const pts = (r: Frame[], key: 'energy' | 'neck') => r.filter(Boolean).map((f) => [f.t, f[key]] as [number, number]);
     return { ea: pts(a, 'energy'), eb: pts(b, 'energy'), na: pts(a, 'neck'), nb: pts(b, 'neck') };
   }, [a, b]);
-  const diameter = 2 * Math.sqrt(r1 * r1 + r2 * r2);
+  const diameter = 2 * Math.hypot(active.r1, active.r2);
+  const paramsChanged = r1 !== active.r1 || r2 !== active.r2 || gap !== active.gap || eps !== active.eps || accuracy !== active.accuracy || compare !== active.compare;
 
   return (
     <div className="lab-app">
@@ -152,21 +160,30 @@ export default function DropletLab() {
         <Slider label="Right drop radius" value={r2} min={0.06} max={0.18} step={0.01} onChange={setR2} format={(v) => v.toFixed(2)} />
         <Slider label="Gap between surfaces" value={gap} min={-0.03} max={0.04} step={0.005} onChange={setGap} format={(v) => (v < 0 ? `${v.toFixed(3)} (overlap)` : v.toFixed(3))} />
         <Slider label="Interface width ε" value={eps} min={0.009} max={0.016} step={0.001} onChange={setEps} format={(v) => v.toFixed(3)} />
-        <Segmented label="Largest time step" value={accuracy} onChange={setAccuracy} options={[{ value: 'fast', label: 'Δt ≤ 10⁻³' }, { value: 'fine', label: 'Δt ≤ 2.5 × 10⁻⁴' }]} />
-        <Segmented label="Compare" value={compare ? 'on' : 'off'} onChange={(v) => setCompare(v === 'on')} options={[{ value: 'off', label: 'One run' }, { value: 'on', label: 'Also 1.5 ε' }]} />
+        <details className="lab-advanced">
+          <summary>Comparison and time step</summary>
+          <div>
+            <Segmented label="Largest time step" value={accuracy} onChange={setAccuracy} options={[{ value: 'fast', label: 'Δt ≤ 10⁻³' }, { value: 'fine', label: 'Δt ≤ 2.5 × 10⁻⁴' }]} />
+            <Segmented label="Compare" value={compare ? 'on' : 'off'} onChange={(v) => setCompare(v === 'on')} options={[{ value: 'off', label: 'One run' }, { value: 'on', label: 'Also 1.5 ε' }]} />
+          </div>
+        </details>
         <div className="lab-actions">
           <button type="button" className="btn btn--primary" onClick={start}>Run</button>
-          <button type="button" className="btn" onClick={() => setPlaying((p) => !p)} disabled={ready < 2} aria-pressed={!playing}>
+          <button type="button" className="btn" onClick={() => {
+            if (idx >= FRAMES) setIdx(0);
+            setPlaying((p) => !p);
+          }} disabled={ready < 2}>
             {playing ? 'Pause' : 'Play'}
           </button>
         </div>
-        <p className="lab-status" aria-live="polite">{ready <= FRAMES ? `Computing frame ${ready} of ${FRAMES + 1}…` : `Done: ${fa?.steps ?? 0} steps to t = ${T_END}.`}</p>
+        <p className="lab-status" role="status">{paramsChanged ? 'Run the model to apply the new settings.' : ready <= FRAMES ? 'Computing phase-field frames…' : `Done: ${a[FRAMES]?.steps ?? 0} steps to t = ${T_END}.`}</p>
       </div>
 
-      <div className="lab-panel">
+      <div className="lab-panel" ref={plots}>
+        <h2>Interface and free energy</h2>
         <div className="lab-grid-2">
-          <Field frame={fa} colors={colors} label={`ε = ${eps.toFixed(3)}`} />
-          {compare && <Field frame={fb} colors={colors} label={`ε = ${(eps * 1.5).toFixed(4)}`} />}
+          <Field frame={fa} colors={colors} label={`ε = ${active.eps.toFixed(3)}`} />
+          {active.compare && <Field frame={fb} colors={colors} label={`ε = ${(active.eps * 1.5).toFixed(4)}`} />}
         </div>
         <div className="lab-slider" style={{ marginTop: '1rem' }}>
           <div className="lab-slider-top">
@@ -189,8 +206,8 @@ export default function DropletLab() {
             yLabel="free energy"
             xDomain={[0, T_END]}
             series={[
-              { label: `ε = ${eps.toFixed(3)}`, color: colors.accent, points: series.ea },
-              ...(compare ? [{ label: `ε = ${(eps * 1.5).toFixed(4)}`, color: colors.warm, points: series.eb }] : []),
+              { label: `ε = ${active.eps.toFixed(3)}`, color: colors.accent, points: series.ea },
+              ...(active.compare ? [{ label: `ε = ${(active.eps * 1.5).toFixed(4)}`, color: colors.warm, dash: '6 4', points: series.eb }] : []),
             ]}
           />
           <LineChart
@@ -200,8 +217,8 @@ export default function DropletLab() {
             yLabel="neck width"
             xDomain={[0, T_END]}
             series={[
-              { label: `ε = ${eps.toFixed(3)}`, color: colors.accent, points: series.na },
-              ...(compare ? [{ label: `ε = ${(eps * 1.5).toFixed(4)}`, color: colors.warm, points: series.nb }] : []),
+              { label: `ε = ${active.eps.toFixed(3)}`, color: colors.accent, points: series.na },
+              ...(active.compare ? [{ label: `ε = ${(active.eps * 1.5).toFixed(4)}`, color: colors.warm, dash: '6 4', points: series.nb }] : []),
             ]}
           />
         </div>

@@ -2,26 +2,39 @@ import { expect, test } from '@playwright/test';
 import { sitemapPaths } from './routes';
 
 const paths = sitemapPaths();
+const retired = [
+  '/cv/',
+  '/research/pi-crnn-droplet-collision/',
+  '/research/rans-eddy-viscosity-fitting/',
+  '/engineering/simurgh360/',
+  '/engineering/odaroo/',
+  '/engineering/pexi/',
+  '/engineering/mahdiran/',
+  '/engineering/f1tenth-autonomous-racing/',
+  '/projects/payments-dashboard/',
+  '/projects/student-team-bot/',
+];
 
 test('the sitemap lists every page @cross', () => {
-  expect(paths.length).toBeGreaterThanOrEqual(31);
+  expect(paths.length).toBeGreaterThanOrEqual(29);
   expect(paths).toContain('/');
   expect(paths).toContain('/research/heated-cylinder-wake-pinn/');
+  expect(paths).toContain('/lab/heat/');
 });
 
 test('retired pages are absent from the sitemap and return 404', async ({ request }) => {
-  const retired = [
-    '/cv/',
-    '/research/pi-crnn-droplet-collision/',
-    '/research/rans-eddy-viscosity-fitting/',
-    '/engineering/simurgh360/',
-    '/engineering/odaroo/',
-    '/engineering/pexi/',
-    '/engineering/mahdiran/',
-  ];
   for (const path of retired) {
     expect(paths).not.toContain(path);
     expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+test('published pages omit retired links and content', async ({ request }) => {
+  const removed = /simurgh360|odaroo|\bpexi\b|mahdiran|pi-crnn|technical[- ]offer|verification before claims|outside work|no contact form|read messages in english and persian|source of this site|static site, no tracking/i;
+  for (const path of [...paths, '/404.html']) {
+    const body = await (await request.get(path)).text();
+    expect(removed.test(body), path).toBe(false);
+    for (const retiredPath of retired) expect(body.includes(retiredPath), path).toBe(false);
   }
 });
 
@@ -62,6 +75,14 @@ test('a path without its trailing slash redirects, like GitHub Pages @cross', as
   const res = await page.goto('/research');
   expect(res?.status()).toBe(200);
   expect(new URL(page.url()).pathname).toBe('/research/');
+});
+
+test('a case study with instructor and stack details fits a 320 pixel viewport @cross', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/engineering/crystallologic/');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
 });
 
 test('an unknown path returns the 404 page @cross', async ({ page }) => {

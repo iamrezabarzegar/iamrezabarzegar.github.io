@@ -7,8 +7,7 @@ import PinnLab from '../../islands/PinnLab.tsx';
 <Base title="A PINN, trained live" description="Train a small physics-informed neural network in the browser on du/dt = cos(2πt) from the equation alone, and see why a small residual does not guarantee a small error.">
   <LabShell title="A physics-informed network, trained live" short="PINN" kicker="Scientific machine learning">
     <p slot="intro">
-      The first problem of my <a href="/research/pinns-ode-and-pipe-flow/">PINN course project</a>, rebuilt to train in your browser.
-      Nothing is precomputed: every curve below comes from training the network on your device.
+      Train a small network on the differential equation from my <a href="/research/pinns-ode-and-pipe-flow/">PINN course project</a>. An analytical reference shows how far the prediction is from the exact solution at each stage of training.
     </p>
     <div class="island-slot"><PinnLab client:only="react" /></div>
     <div slot="notes">

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const base = process.argv[2] ?? 'http://127.0.0.1:4321';
 const paths = [...readFileSync('dist/sitemap-0.xml', 'utf8').matchAll(/<loc>https:\/\/iamrezabarzegar\.github\.io([^<]*)<\/loc>/g)].map((m) => m[1]);
 const widths = [320, 375, 390, 720, 768, 1024, 1440, 1920, 2560];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 let overflow = 0;
 for (const w of widths) {
   const page = await browser.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
@@ -26,7 +26,7 @@ console.log(`overflow check: ${paths.length} pages x ${widths.length} widths, ${
 
 let missing = 0;
 let total = 0;
-for (const p of ['/', '/projects/', '/research/heated-cylinder-wake-pinn/', '/lab/airfoil/', '/lab/pinn/', '/lab/droplets/', '/about/']) {
+for (const p of ['/', '/projects/', '/research/spectranet/', '/lab/airfoil/', '/lab/heat/', '/lab/pinn/', '/lab/droplets/', '/about/']) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(base + p, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);

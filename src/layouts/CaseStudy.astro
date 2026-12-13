@@ -9,6 +9,7 @@ import Rich from '../components/Rich.astro';
 import RichTable from '../components/RichTable.astro';
 import ArchDiagram from '../components/ArchDiagram.astro';
 import ProjectList from '../components/ProjectList.astro';
+import Mark from '../components/Mark.astro';
 import { inline, plain } from '../lib/rich';
 import { byIds, type Project } from '../lib/projects';
 import { site, scholar } from '../data/site';
@@ -55,13 +56,13 @@ const ld: Record<string, unknown>[] = [
 ---
 <Base title={plain(d.short)} description={plain(d.summary)} type="article" jsonLd={ld}>
   <article class="cs">
-    <header class="wrap cs-head">
+    <header class:list={['wrap cs-head', { 'with-cover': d.cover }]}>
       <Breadcrumb trail={[{ href: '/', label: 'Home' }, { href: `/${d.section}/`, label: sectionLabel }, { href: Astro.url.pathname, label: plain(d.short) }]} />
-      <p class="kicker"><span class="idx">{d.group}</span><span>{d.period}</span></p>
+      <div class="cs-intro">
+      <p class="kicker"><span class="idx">{d.group}</span><span>{d.period}</span><span class="case-status">{d.status}</span></p>
       <h1 set:html={inline(d.title)} />
       <p class="lede" set:html={inline(d.summary)} />
       <dl class="cs-meta">
-        <div><dt>Status</dt><dd>{d.status}</dd></div>
         {d.role && <div><dt>Role</dt><dd>{d.role}</dd></div>}
         {d.instructor && <div><dt>Instructor</dt><dd>{scholar[d.instructor] ? <a class="ext" href={scholar[d.instructor]}>{d.instructor}</a> : d.instructor}</dd></div>}
         {d.stack.length > 0 && <div><dt>Stack</dt><dd>{d.stack.join(' · ')}</dd></div>}
@@ -70,13 +71,14 @@ const ld: Record<string, unknown>[] = [
         <LinkSet links={d.links} />
         {d.links.more.map((m) => <a class="ext more" href={m.href}>{m.label}</a>)}
       </div>
-    </header>
-
-    {d.cover && (
-      <div class="wrap cs-cover">
-        <Figure src={d.cover.src} alt={d.cover.alt} eager sizes="(min-width: 1240px) 1160px, 100vw" />
       </div>
-    )}
+      {d.cover && (
+        <div class="cs-cover">
+          <div class="cover-bar"><span class="meta">Project figure</span><Mark size={22} /></div>
+          <Figure src={d.cover.src} alt={d.cover.alt} eager sizes="(min-width: 1150px) 600px, 92vw" />
+        </div>
+      )}
+    </header>
 
     {facts.length > 0 && (
       <div class="wrap cs-facts">
@@ -136,9 +138,13 @@ const ld: Record<string, unknown>[] = [
 <style>
   .cs-head {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.1rem;
     padding-block: clamp(2rem, 5vw, 3.5rem) 2rem;
   }
+
+  .cs-intro { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.05rem; min-width: 0; }
+  .case-status { color: var(--accent-2); padding: .18rem .45rem; border: 1px solid var(--border-strong); border-radius: var(--radius-1); text-transform: none; letter-spacing: 0; }
 
   .cs-head h1 {
     font-size: var(--step-4);
@@ -147,13 +153,14 @@ const ld: Record<string, unknown>[] = [
   }
 
   .cs-head .lede {
-    max-width: 68ch;
+    max-width: 62ch;
+    font-size: var(--step-0);
   }
 
   .cs-meta {
     display: grid;
     gap: 0.5rem 2rem;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     margin: 0.6rem 0 0;
     max-width: 72rem;
   }
@@ -190,11 +197,20 @@ const ld: Record<string, unknown>[] = [
   }
 
   .cs-cover {
-    margin-top: 0.5rem;
+    min-width: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-2);
+    overflow: hidden;
+    align-self: start;
+    background: var(--plate);
+    box-shadow: var(--instrument-shadow);
   }
 
+  .cover-bar { display: flex; padding: .5rem .75rem; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border); }
+  .cs-cover :global(.fig-link) { border: 0; border-radius: 0; }
+
   .cs-facts {
-    margin-top: 2.5rem;
+    margin-top: .75rem;
   }
 
   .cs-body {
@@ -262,5 +278,11 @@ const ld: Record<string, unknown>[] = [
       top: calc(var(--header-h) + 2rem);
       align-self: start;
     }
+  }
+
+  @media (min-width: 1150px) {
+    .with-cover { grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); column-gap: 2.4rem; }
+    .with-cover > :global(nav) { grid-column: 1 / -1; }
+    .with-cover h1 { font-size: clamp(2.6rem, 3.8vw, 3.6rem); }
   }
 </style>

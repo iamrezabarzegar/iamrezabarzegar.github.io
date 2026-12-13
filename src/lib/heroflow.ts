@@ -1,4 +1,4 @@
-import { makeSection, rotate, surface, traceStreamline, liftCoefficient, type Pt } from './joukowski';
+import { makeSection, rotate, surface, traceStreamline, liftCoefficient, velocity, type Pt } from './joukowski';
 
 /** The section drawn in the hero: thickness from the circle offset, camber from its lift. */
 export const SECTION = makeSection(-0.1, 0.08, 1);
@@ -29,6 +29,15 @@ export interface Flow {
   cl: number;
   zeroLiftDeg: number;
   spacing: number;
+}
+
+/** Nondimensional speed and Bernoulli pressure in the horizontal free-stream frame. */
+export function sampleFlow(alphaFs: number, x: number, y: number) {
+  const [u, v] = rotate([x, y], alphaFs, C4);
+  const field = velocity(SECTION, alphaFs, u, v);
+  if (!field) return null;
+  const speed = Math.hypot(...field);
+  return { speed, pressure: 1 - speed * speed };
 }
 
 /**

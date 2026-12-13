@@ -1,63 +1,27 @@
 ---
 import Diagram, { type DNode, type DEdge } from './Diagram.astro';
-
-interface Def {
-  width: number;
-  height: number;
-  title: string;
-  desc: string;
-  caption: string;
-  nodes: DNode[];
-  edges: DEdge[];
-  legend?: { tone: NonNullable<DNode['tone']>; label: string }[];
-}
-
-const defs: Record<string, Def[]> = {
-  f1tenth: [
-    {
-      width: 440,
-      height: 420,
-      title: 'Camera-based racing pipeline',
-      desc: 'Camera frames are calibrated and projected to a bird’s-eye view, lane stripes are associated across frames, a local path is tracked and pure pursuit computes steering; identification tools supply the car’s steering and speed response.',
-      caption: 'From camera to steering command, without a preloaded map.',
-      nodes: [
-        { id: 'c', x: 110, y: 6, w: 220, h: 42, title: 'Camera frame', tone: 'data' },
-        { id: 'k', x: 110, y: 78, w: 220, h: 46, title: 'Calibration', sub: 'intrinsics and distortion' },
-        { id: 'b', x: 110, y: 154, w: 220, h: 46, title: 'Bird’s-eye projection' },
-        { id: 'l', x: 110, y: 230, w: 220, h: 46, title: 'Lane-stripe association' },
-        { id: 'p', x: 110, y: 306, w: 220, h: 46, title: 'Local path and pure pursuit' },
-        { id: 's', x: 110, y: 374, w: 220, h: 40, title: 'Steering and speed', tone: 'exact' },
-        { id: 'i', x: 344, y: 306, w: 92, h: 46, title: 'Car ID', sub: 'tools', tone: 'external' },
-      ],
-      edges: [
-        { from: 'c', to: 'k' },
-        { from: 'k', to: 'b' },
-        { from: 'b', to: 'l' },
-        { from: 'l', to: 'p' },
-        { from: 'p', to: 's' },
-        { from: 'i', to: 'p', dashed: true },
-      ],
-    },
-  ],
-};
-
-interface Props {
-  id: string;
-}
-const list = (defs[Astro.props.id] ?? []).map((d) => ({ ...d, nodes: d.nodes.filter((n) => n.w > 0) }));
+interface Props { id: string }
+const nodes: DNode[] = [
+  { id: 'simulate', x: 20, y: 14, w: 360, h: 58, title: 'Radiative-transfer simulator', sub: 'eight-band infrared frames', tone: 'data' },
+  { id: 'encode', x: 20, y: 108, w: 360, h: 58, title: 'Convolutional model', sub: 'learns features across the infrared bands', tone: 'learned' },
+  { id: 'decode', x: 20, y: 202, w: 360, h: 58, title: 'Physics-guided unmixing', sub: 'gas presence, concentration and uncertainty', tone: 'exact' },
+  { id: 'serve', x: 20, y: 296, w: 360, h: 58, title: 'FastAPI and React console', sub: 'streams predictions and field overlays', tone: 'external' },
+];
+const edges: DEdge[] = [
+  { from: 'simulate', to: 'encode' },
+  { from: 'encode', to: 'decode' },
+  { from: 'decode', to: 'serve' },
+];
 ---
-{list.map((d) => (
+{Astro.props.id === 'spectranet' && (
   <div class="arch">
-    <Diagram width={d.width} height={d.height} nodes={d.nodes} edges={d.edges} title={d.title} desc={d.desc} caption={d.caption} legend={d.legend} />
+    <Diagram width={400} height={368}
+      title="SpectraNet processing path"
+      desc="A radiative-transfer simulator produces eight infrared bands. A convolutional network combines learned features with spectral unmixing to estimate gas presence, concentration and uncertainty. A FastAPI server streams predictions and overlays to the React console."
+      caption="Simplified data path for the public SpectraNet simulation. The console displays model output on simulated observations."
+      nodes={nodes} edges={edges} />
   </div>
-))}
-
+)}
 <style>
-  .arch {
-    max-width: 560px;
-  }
-
-  .arch + .arch {
-    margin-top: 2rem;
-  }
+  .arch { max-width: 34rem; }
 </style>

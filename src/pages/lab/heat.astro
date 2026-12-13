@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import LabShell from '../../components/LabShell.astro';
+import Tex from '../../components/Tex.astro';
+import { css, diverging, gradientStops } from '../../lib/colormap';
+import { heatModes, temperatureAt } from '../../lib/heat';
+
+const initial = heatModes(0.0015, 0, 0.4);
+const cells = Array.from({ length: 22 * 22 }, (_, i) => {
+  const x = i % 22;
+  const y = Math.floor(i / 22);
+  return { x, y, color: css(diverging(0.5 + temperatureAt(x / 21, 1 - y / 21, initial) / 40)) };
+});
+---
+<Base title="Heat diffusion in a square plate" description="Explore the analytical heat equation solution for a square plate with fixed-temperature walls. Compare two Fourier modes under different diffusivities and initial conditions.">
+  <LabShell title="Heat diffusion in a plate" short="Heat diffusion" kicker="Transient heat transfer">
+    <p slot="intro">Watch two temperature patterns decay in a 1 m square. The same material diffusivity governs both patterns, but the finer one fades faster.</p>
+    <div data-heat class="lab-app heat-app">
+      <div class="lab-panel lab-controls" data-heat-controls hidden>
+        <h2>Plate settings</h2>
+        <label class="lab-slider">
+          <span class="lab-slider-top"><span>Thermal diffusivity</span><output data-diff-out>1.5 × 10⁻³ m²/s</output></span>
+          <input type="range" min="0.5" max="4" step="0.1" value="1.5" data-diff />
+        </label>
+        <label class="lab-slider">
+          <span class="lab-slider-top"><span>Fine-mode mix</span><output data-mix-out>40%</output></span>
+          <input type="range" min="0" max="100" step="1" value="40" data-mix />
+        </label>
+        <label class="lab-slider">
+          <span class="lab-slider-top"><span>Elapsed time</span><output data-time-out>0.0 s</output></span>
+          <input type="range" min="0" max="120" step="0.1" value="0" data-time />
+        </label>
+        <div class="lab-actions">
+          <button type="button" class="btn btn--primary" data-heat-play>Play</button>
+          <button type="button" class="btn" data-heat-reset>Reset</button>
+        </div>
+      </div>
+      <div class="lab-panel heat-results">
+        <h2>Temperature relative to the walls</h2>
+        <figure class="lab-chart">
+          <div class="heat-figure">
+            <span class="meta axis-y">y (m)</span>
+            <span class="meta axis-x">x (m)</span>
+            <div class="heat-plot">
+              <svg data-heat-static viewBox="0 0 22 22" role="img" aria-label="Initial heat field combining a broad lobe and a finer six-lobe mode">
+                {cells.map((cell) => <rect x={cell.x} y={cell.y} width="1" height="1" fill={cell.color} />)}
+              </svg>
+              <canvas aria-label="Computed temperature field. Numerical mode amplitudes are below the plot." role="img" hidden></canvas>
+            </div>
+          </div>
+          <figcaption class="heat-caption">
+            <p class="meta">Temperature excess (K)</p>
+            <div class="heat-scale"><span>−20</span><span style={`background: linear-gradient(90deg, ${gradientStops(diverging)})`}></span><span>+20</span></div>
+          </figcaption>
+        </figure>
+        <dl class="lab-readouts">
+          <div class="lab-readout"><dt>Broad mode (1, 1)</dt><dd class="num" data-mode-first>12.00 K</dd></div>
+          <div class="lab-readout"><dt>Fine mode (3, 2)</dt><dd class="num" data-mode-second>8.00 K</dd></div>
+          <div class="lab-readout"><dt>Wall excess</dt><dd class="num">0.00 K</dd></div>
+        </dl>
+      </div>
+      <p class="visually-hidden" data-heat-status role="status"></p>
+    </div>
+    <div slot="notes">
+      <h2>Model and assumptions</h2>
+      <div class="prose">
+        <p>Temperature excess satisfies <Tex expr={String.raw`T_t = alpha(T_{xx} + T_{yy})`} /> in a homogeneous plate with no heat source. Each wall remains at zero excess temperature. The two initial amplitudes sum to 20 K. Negative excess means the plate is cooler than the walls.</p>
+        <Tex display expr={String.raw`T(x,y,t)=sum_{(m,n)} A_{mn}sin(mpi x/L)sin(npi y/L)e^{-alpha(m^2+n^2)pi^2t/L^2},quad L=1,mathrm{m}`} />
+      </div>
+    </div>
+    <div slot="notes">
+      <h2>Reference checks</h2>
+      <div class="prose">
+        <p>The field is evaluated from the two analytical modes, with no numerical time stepping. Each mode is zero at the walls and the fine mode decays 6.5 times as fast in exponential rate. The tests check the boundary, modal half-lives, and the differential equation with independent finite differences.</p>
+      </div>
+    </div>
+  </LabShell>
+</Base>
+
+<script>
+  import { initHeat } from '../../scripts/heat';
+  const root = document.querySelector<HTMLElement>('[data-heat]');
+  if (root) initHeat(root);
+</script>
+
+<style>
+  .heat-results { display: grid; gap: 1.15rem; }
+  .heat-figure { display: grid; grid-template-areas: 'y plot' '. x'; grid-template-columns: auto minmax(0, 1fr); gap: .35rem; max-width: 32rem; margin-inline: auto; }
+  .heat-plot { grid-area: plot; aspect-ratio: 1; background: var(--plate); border: 1px solid var(--border-strong); }
+  .heat-plot canvas, .heat-plot svg { width: 100%; aspect-ratio: 1; }
+  .axis-x { grid-area: x; justify-self: center; }
+  .axis-y { grid-area: y; align-self: center; writing-mode: vertical-rl; rotate: 180deg; }
+  .heat-caption { max-width: 31rem; margin: .55rem auto 0; }
+  .heat-scale { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .65rem; font: .85rem var(--font-mono); }
+  .heat-scale span:nth-child(2) { min-height: .65rem; border-radius: var(--radius-1); }
+</style>

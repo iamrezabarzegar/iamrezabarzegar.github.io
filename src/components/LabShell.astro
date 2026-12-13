@@ -12,17 +12,20 @@ const { title, short, kicker } = Astro.props;
   <Breadcrumb trail={[{ href: '/', label: 'Home' }, { href: '/lab/', label: 'Lab' }, { href: Astro.url.pathname, label: short }]} />
   <p class="kicker"><span class="idx">Computational Lab</span><span>{kicker}</span></p>
   <h1>{title}</h1>
-  <div class="lede"><slot name="intro" /></div>
+  <div class="intro">
+    <div class="lede"><slot name="intro" /></div>
+    <a class="arrow-link" href="#model-notes">Model and reference checks</a>
+  </div>
   <noscript><p class="noscript">This demonstration computes in your browser and needs JavaScript. The model and its limits are described below.</p></noscript>
   <slot />
-  <div class="lab-notes">
+  <div class="lab-notes" id="model-notes">
     <slot name="notes" />
   </div>
 </section>
 
 <style>
   .lab-page {
-    padding-block: clamp(2rem, 5vw, 3.5rem) var(--space-9);
+    padding-block: clamp(1.25rem, 4vw, 3.5rem) var(--space-9);
   }
 
   h1 {
@@ -32,8 +35,11 @@ const { title, short, kicker } = Astro.props;
   }
 
   .lede {
-    max-width: 70ch;
+    max-width: 66ch;
+    font-size: var(--step-0);
   }
+
+  .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; }
 
   .noscript {
     margin-top: 1rem;
@@ -46,8 +52,10 @@ const { title, short, kicker } = Astro.props;
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem 3rem;
     margin-top: var(--space-8);
-    padding-top: 2rem;
-    border-top: 1px solid var(--border);
+    padding: clamp(1.1rem, 3vw, 2rem);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--accent);
+    background: var(--bg-2);
   }
 
   .lab-notes :global(h2) {

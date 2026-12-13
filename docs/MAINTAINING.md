@@ -5,6 +5,8 @@
 Every project is one YAML file in `src/content/projects/`; its file name is its URL slug. The schema in `src/content.config.ts` is
 enforced at build time, so a missing field or a wrong type fails `npm run build` with the file and field named.
 
+Use only publication-approved, independently verifiable work. Check every figure, source link and numerical claim, and keep the result and its conditions together. When removing a project, remove its source entry, figure files and related links, then verify the built sitemap and the retired URL.
+
 ```yaml
 title: Full title
 short: Short title for lists and the browser tab
@@ -40,6 +42,8 @@ dashes.
 `src/components/Diagram.astro` draws boxes and arrows from coordinates; `ArchDiagram.astro` holds the software architecture diagrams.
 Diagrams are schematic. Omit hosts, endpoints, credentials and business data.
 
+Use `ProjectCover.astro` for responsive project thumbnails and `Figure.astro` for full-size case-study evidence. The landing page’s six selected projects are configured in `src/pages/index.astro`.
+
 ## Math in page templates
 
 In `.astro` files, pass TeX to `<Tex>` as a raw template literal: `expr={String.raw`\frac{a}{b}`}`. A plain quoted attribute
@@ -51,6 +55,12 @@ between `$` signs as usual.
 The numerical code lives in `src/lib/` and is shared by the Lab, the hero and the unit tests. Any change there should keep
 `npm test` green: the tests compare the panel method with the exact Joukowski solution, the Cahn–Hilliard solver with an independent
 NumPy run, and the network gradients with finite differences.
+
+Use the shared Lab shell, slider and chart styles to keep the controls and measurements consistent. Give each axis and colormap a quantity and units, state the comparison conditions, and keep color limits fixed across views that share a physical scale.
+
+## Brand assets
+
+The shared RB mark lives in `src/assets/rb.svg`. After changing the mark or the home-page flow graphic, build the site, run `npm run images`, and rebuild to copy the regenerated assets into `dist/`.
 
 ## Writing style
 

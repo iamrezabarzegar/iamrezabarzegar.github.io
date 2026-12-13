@@ -19,6 +19,8 @@ function sample(lut: number[][], t: number): [number, number, number] {
 
 export const viridis = (t: number) => sample(VIRIDIS, t);
 export const diverging = (t: number) => sample(DIVERGING, t);
+// Color stops for pressure coefficients −2.4, 0 and +1 in both airfoil views.
+export const pressureColor = (cp: number) => diverging(0.5 + cp / (cp < 0 ? 4.8 : 2));
 export const css = (c: [number, number, number]) => `rgb(${c.map((v) => Math.round(v)).join(',')})`;
 export const gradientStops = (f: (t: number) => [number, number, number], n = 9) =>
   Array.from({ length: n }, (_, i) => `${css(f(i / (n - 1)))} ${((100 * i) / (n - 1)).toFixed(0)}%`).join(', ');

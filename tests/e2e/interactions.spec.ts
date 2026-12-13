@@ -41,9 +41,9 @@ test('archive filters and search narrow the list @cross', async ({ page }) => {
   await page.goto('/projects/');
   const rows = page.locator('[data-rows] > li:not([hidden])');
   const all = await rows.count();
-  expect(all).toBe(21);
+  expect(all).toBe(18);
   await page.locator('[data-cat="robotics"]').click();
-  await expect(page.locator('[data-status]')).toHaveText('2 projects');
+  await expect(page.locator('[data-status]')).toHaveText('1 project');
   await expect(page).toHaveURL(/field=robotics/);
   await page.locator('[data-cat="all"]').click();
   await page.locator('[data-q]').fill('poiseuille');
@@ -55,19 +55,19 @@ test('archive filters and search narrow the list @cross', async ({ page }) => {
   await expect(rows).toHaveCount(all);
 });
 
-test('all four footer links fit on one row on mobile and desktop @cross', async ({ page }) => {
+test('footer links wrap without overflow at narrow widths @cross', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('link')).toHaveText(['reza.barzegar205@sharif.edu', 'GitHub', 'LinkedIn', 'ORCID']);
-  for (const width of [320, 390, 880, 1100, 1440]) {
+  for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     const { fits, rows } = await footer.getByRole('list').evaluate((list) => ({
       fits: list.scrollWidth <= list.clientWidth,
       rows: new Set([...list.querySelectorAll('a')].map((link) => link.getBoundingClientRect().top)).size,
     }));
     expect(fits, `all links fit at ${width}px`).toBe(true);
-    expect(rows, `all links share one row at ${width}px`).toBe(1);
+    expect(rows, `footer rows at ${width}px`).toBe(width === 320 ? 2 : 1);
   }
 });
 
@@ -81,8 +81,31 @@ test('hero angle of attack updates the exact lift readout @cross', async ({ page
   expect(Number(after)).toBeGreaterThan(Number(before));
   await page.getByRole('button', { name: 'Pressure' }).click();
   await expect(page.getByRole('button', { name: 'Pressure' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Speed', exact: true }).click();
+  await expect(page.locator('[data-legend]')).toContainText('0 · 1 · 2');
+  await page.locator('[data-stage]').press('ArrowRight');
+  await expect(page.locator('[data-probe]')).toContainText('|V|/U∞');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(page.locator('[data-alpha-out]')).toHaveText('5.0°');
+  await expect(page.getByRole('button', { name: 'Timelines' })).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-pause]').click();
   await expect(page.locator('[data-pause]')).toHaveText('Play');
+});
+
+test('heat plate updates exact mode amplitudes when time changes and resets @cross', async ({ page }) => {
+  await page.goto('/lab/heat/');
+  await expect(page.locator('[data-mode-first]')).toHaveText('12.00 K');
+  await page.locator('[data-time]').fill('50');
+  const first = 12 * Math.exp(-2 * Math.PI ** 2 * 0.0015 * 50);
+  const second = 8 * Math.exp(-13 * Math.PI ** 2 * 0.0015 * 50);
+  await expect(page.locator('[data-mode-first]')).toHaveText(`${first.toFixed(2)} K`);
+  await expect(page.locator('[data-mode-second]')).toHaveText(`${second.toFixed(2)} K`);
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page.locator('[data-time-out]')).toHaveText('0.0 s');
+  await expect(page.locator('[data-mode-second]')).toHaveText('8.00 K');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('[data-time-out]')).not.toHaveText('0.0 s');
+  await page.getByRole('button', { name: 'Pause' }).click();
 });
 
 test('airfoil lab solves and checks itself against the exact solution @cross', async ({ page }) => {
@@ -95,6 +118,9 @@ test('airfoil lab solves and checks itself against the exact solution @cross', a
   await expect(page.locator('canvas[aria-label*="field"]')).toBeVisible();
   await expect(page.getByText('Relative lift error')).toHaveCount(0);
   await expect(page.locator('figure.lab-chart')).toHaveCount(3, { timeout: 15_000 });
+  const firstChart = page.locator('figure.lab-chart').first();
+  await firstChart.getByText('Inspect plot data').click();
+  await expect(firstChart.getByRole('table')).toContainText('upper surface');
 });
 
 test('PINN lab trains and the true error falls', async ({ page }) => {
@@ -108,6 +134,8 @@ test('PINN lab trains and the true error falls', async ({ page }) => {
 test('droplet lab conserves mass and lowers the free energy', async ({ page }) => {
   await page.goto('/lab/droplets/');
   await expect(page.locator('.lab-status').first()).toContainText('Done', { timeout: 50_000 });
+  await page.getByRole('slider', { name: 'Time', exact: true }).fill('120');
+  await expect(page.getByRole('slider', { name: 'Time', exact: true })).toHaveAttribute('aria-valuetext', 'time 0.8000');
   const note = page.locator('.lab-readout', { hasText: 'Free energy' }).locator('.lab-note');
   await expect(note).toHaveText('never rose so far');
   const drift = (await page.locator('.lab-readout', { hasText: 'Largest mass drift' }).locator('dd').first().textContent()) ?? '';

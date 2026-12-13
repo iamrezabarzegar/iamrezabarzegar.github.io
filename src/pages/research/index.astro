@@ -11,24 +11,20 @@ const course = research.filter((p) => p.data.group.startsWith('Course'));
 ---
 <Base title="Research" description="Research of Reza Barzegar in computational fluid dynamics and scientific machine learning, including independent work, open-source tools and course projects.">
   <section class="wrap page-head">
-    <SectionHead level={1} kicker="Research" title="Where a model fits its metric and still gets the physics wrong">
+    <SectionHead level={1} kicker="Research" title="Computational fluids and scientific machine learning">
       <p>
         I'm an undergraduate researcher in the Fluid Mechanics Lab at Sharif University of Technology, advised by
-        <a class="ext" href={site.advisor.url}>{site.advisor.name}</a>. My interests are computational fluid dynamics, multiphase flow,
-        turbulence modeling and physics-informed and physics-constrained neural methods. The common thread is finding where models that
-        fit their training metric violate the physics, and building the checks that catch it.
+        <a class="ext" href={site.advisor.url}>{site.advisor.name}</a>. My interests include multiphase flow, turbulence modeling and physics-informed neural methods. This page collects my independent work, open-source tools and course projects.
       </p>
     </SectionHead>
   </section>
 
   <section class="wrap block" aria-labelledby="independent">
-    <p class="kicker"><span class="idx">01</span><span>Independent research and open source</span></p>
-    <h2 id="independent" class="bh">Independent work</h2>
+    <h2 id="independent" class="bh">Independent work and open source</h2>
     <ProjectList items={independent} />
   </section>
 
   <section class="wrap block" aria-labelledby="course">
-    <p class="kicker"><span class="idx">02</span><span>Course projects in scientific machine learning</span></p>
     <h2 id="course" class="bh">Course projects</h2>
     <ProjectList items={course} />
   </section>

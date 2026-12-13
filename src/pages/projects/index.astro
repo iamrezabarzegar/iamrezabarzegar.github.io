@@ -4,10 +4,14 @@ import SectionHead from '../../components/SectionHead.astro';
 import { allProjects, projectHref } from '../../lib/projects';
 import { CATEGORIES } from '../../content.config';
 import { inline, plain } from '../../lib/rich';
+import ProjectCover from '../../components/ProjectCover.astro';
 
 const list = await allProjects();
-const cats = Object.entries(CATEGORIES) as [keyof typeof CATEGORIES, string][];
-const count = (c: string) => list.filter((p) => (p.data.categories as string[]).includes(c)).length;
+const cats = Object.entries(CATEGORIES).map(([key, label]) => ({
+  key,
+  label,
+  count: list.filter((p) => p.data.categories.includes(key as keyof typeof CATEGORIES)).length,
+})).filter(({ count }) => count > 0);
 ---
 <Base title="Project archive" description="All projects by Reza Barzegar, filterable by field: scientific research, scientific machine learning, CFD and fluid mechanics, thermal and energy engineering, full-stack software, robotics, open source and engineering tools.">
   <section class="wrap page-head">
@@ -35,8 +39,8 @@ const count = (c: string) => list.filter((p) => (p.data.categories as string[]).
       <fieldset class="filters">
         <legend class="meta">Field</legend>
         <button type="button" aria-pressed="true" data-cat="all">All <span>{list.length}</span></button>
-        {cats.map(([k, label]) => (
-          <button type="button" aria-pressed="false" data-cat={k}>{label} <span>{count(k)}</span></button>
+        {cats.map(({ key, label, count }) => (
+          <button type="button" aria-pressed="false" data-cat={key}>{label} <span>{count}</span></button>
         ))}
       </fieldset>
     </div>
@@ -50,24 +54,24 @@ const count = (c: string) => list.filter((p) => (p.data.categories as string[]).
           data-title={plain(p.data.title).toLowerCase()}
           data-text={[plain(p.data.title), plain(p.data.summary), p.data.stack.join(' '), p.data.group].join(' ').toLowerCase()}
         >
-          <div class="r-meta meta">
-            <span>{p.data.period}</span>
-            <span>{p.data.status}</span>
+          <div class="r-media">
+            {p.data.cover && <ProjectCover {...p.data.cover} sizes="(min-width: 720px) 140px, 30vw" thumb />}
           </div>
           <div class="r-main">
+            <p class="meta r-meta">{p.data.group} · {p.data.period}</p>
             <h2 class="r-title"><a href={projectHref(p)} set:html={inline(p.data.title)} /></h2>
             <p class="r-sum" set:html={inline(p.data.summary)} />
-            <p class="r-group meta">{p.data.group}{p.data.stack.length > 0 && ` · ${p.data.stack.slice(0, 4).join(', ')}`}</p>
+            <p class="r-group meta">{p.data.status}{p.data.stack.length > 0 && ` · ${p.data.stack.slice(0, 4).join(', ')}`}</p>
           </div>
           <div class="r-side">
             {p.data.result && (
               <p class="r-res"><span class="num" set:html={inline(p.data.result.value)} /><span class="lab" set:html={inline(p.data.result.label)} /></p>
             )}
-            <p class="r-links">
+            {(p.data.links.repo || p.data.links.report || p.data.links.lab) && <p class="r-links">
               {p.data.links.repo && <a class="ext" href={p.data.links.repo}>Code</a>}
               {p.data.links.report && <a class="ext" href={p.data.links.report}>Report</a>}
               {p.data.links.lab && <a href={p.data.links.lab}>Lab</a>}
-            </p>
+            </p>}
           </div>
         </li>
       ))}
@@ -87,7 +91,8 @@ const count = (c: string) => list.filter((p) => (p.data.categories as string[]).
     const empty = root.querySelector<HTMLElement>('[data-empty]')!;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-cat]')];
     const params = new URLSearchParams(location.search);
-    let cat = params.get('field') ?? 'all';
+    const field = params.get('field') ?? 'all';
+    let cat = buttons.some((button) => button.dataset.cat === field) ? field : 'all';
     q.value = params.get('q') ?? '';
 
     const apply = () => {
@@ -152,8 +157,10 @@ const count = (c: string) => list.filter((p) => (p.data.categories as string[]).
     display: grid;
     gap: 1rem 1.5rem;
     grid-template-columns: 1fr;
-    padding: 1.25rem 0;
-    border-top: 1px solid var(--border);
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--accent);
+    background: var(--bg-2);
   }
 
   .search,
@@ -202,7 +209,10 @@ const count = (c: string) => list.filter((p) => (p.data.categories as string[]).
     color: var(--text-2);
     font: 500 0.8125rem var(--font-body);
     cursor: pointer;
+    transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
   }
+
+  .filters button:not([aria-pressed='true']):hover { color: var(--accent); background: var(--surface); }
 
   .filters button span {
     font-family: var(--font-mono);
@@ -238,15 +248,13 @@ const count = (c: string) => list.filter((p) => (p.data.categories as string[]).
     border-bottom: 1px solid var(--border);
   }
 
+  .r-media { max-width: 9rem; }
+  .r-media:empty { display: none; }
   .row[hidden] {
     display: none;
   }
 
-  .r-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem 1rem;
-  }
+  .r-meta { margin-bottom: .28rem; }
 
   .r-title {
     font-size: var(--step-1);
@@ -292,6 +300,7 @@ const count = (c: string) => list.filter((p) => (p.data.categories as string[]).
 
   .r-links {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
     font-size: 0.875rem;
   }
@@ -315,15 +324,16 @@ const count = (c: string) => list.filter((p) => (p.data.categories as string[]).
     .controls {
       grid-template-columns: minmax(0, 1fr) 14rem;
     }
+
+    .row { grid-template-columns: 8.75rem minmax(0, 1fr); align-items: start; }
+    .r-main, .r-side { grid-column: 2; }
   }
 
   @media (min-width: 960px) {
     .row {
-      grid-template-columns: 10rem minmax(0, 1fr) 15rem;
+      grid-template-columns: 8.75rem minmax(0, 1fr) 13.5rem;
     }
 
-    .r-meta {
-      flex-direction: column;
-    }
+    .r-side { grid-column: 3; }
   }
 </style>

@@ -2,74 +2,23 @@
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import ProjectList from '../../components/ProjectList.astro';
-import { bySection, byIds } from '../../lib/projects';
+import { bySection } from '../../lib/projects';
 
-const mech = await bySection('engineering');
-const smaller = await byIds(['payments-dashboard', 'student-team-bot']);
+const projects = await bySection('engineering');
 ---
-<Base title="Engineering" description="Engineering work of Reza Barzegar in CFD, heat transfer, thermodynamics, hydraulics and robotics, alongside smaller software tools.">
+<Base title="Engineering" description="Mechanical and computational engineering projects by Reza Barzegar in fluid mechanics, heat transfer, thermodynamics, hydraulics, materials science and computer vision.">
   <section class="wrap page-head">
-    <SectionHead level={1} kicker="Engineering" title="Mechanical engineering and software tools">
-      <p>
-        I build solvers and simulators for my mechanical engineering courses and check them against hand calculations,
-        correlations and independent tools.
-      </p>
+    <SectionHead level={1} kicker="Engineering" title="Mechanical and computational engineering">
+      <p>Public projects in fluids, thermodynamics, heat transfer, hydraulics and materials. The case studies give the models, reference checks and limitations alongside the results.</p>
     </SectionHead>
-    <nav class="jump meta" aria-label="Sections on this page">
-      <a href="#smaller-tools">Smaller tools</a>
-      <a href="#mechanical">Mechanical and computational engineering</a>
-    </nav>
-  </section>
-
-  <section class="wrap block" aria-labelledby="smaller-tools">
-    <p class="kicker"><span class="idx">01</span><span>Smaller tools</span></p>
-    <h2 id="smaller-tools" class="bh">Smaller tools</h2>
-    <ProjectList items={smaller} showResult={false} />
-  </section>
-
-  <section class="wrap block" aria-labelledby="mechanical">
-    <p class="kicker"><span class="idx">02</span><span>Course projects, tools and robotics</span></p>
-    <h2 id="mechanical" class="bh">Mechanical and computational engineering</h2>
-    <ProjectList items={mech} />
+    <div class="catalogue">
+      <ProjectList items={projects} />
+    </div>
   </section>
 </Base>
 
 <style>
-  .page-head {
-    padding-top: clamp(2.5rem, 6vw, 4.5rem);
-    padding-bottom: 1rem;
-  }
-
-  .page-head :global(.sh-title) {
-    font-size: var(--step-4);
-    max-width: 22ch;
-  }
-
-  .jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-  }
-
-  .jump a {
-    color: var(--text-2);
-    text-decoration: none;
-    min-height: 32px;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .jump a:hover {
-    color: var(--accent);
-  }
-
-  .block {
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border);
-  }
-
-  .bh {
-    font-size: var(--step-3);
-    margin: 0.8rem 0 1.75rem;
-  }
+  .page-head { padding-block: clamp(2.5rem, 6vw, 5rem) var(--space-9); }
+  .page-head :global(.sh-title) { font-size: var(--step-4); max-width: 24ch; }
+  .catalogue { border-top: 3px solid var(--accent); }
 </style>

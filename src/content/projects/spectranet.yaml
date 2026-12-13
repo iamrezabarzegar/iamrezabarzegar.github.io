@@ -34,6 +34,7 @@ facts:
 links:
   repo: https://github.com/iamrezabarzegar/Gas-CNN
   report: https://github.com/iamrezabarzegar/Gas-CNN/blob/main/docs/SpectraNet%20-%20Project%20Report.pdf
+diagram: spectranet
 cover:
   src: ../../assets/projects/spectranet/live-view.png
   alt: Live view of the operator console in the nominal scenario

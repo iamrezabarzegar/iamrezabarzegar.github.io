@@ -1,0 +1,44 @@
+---
+import LabPreviews from './LabPreviews.astro';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const demos = [
+  { id: 'airfoil', title: 'Airfoil panel method', model: 'Inviscid aerodynamics', body: 'Explore pressure and lift, then compare the panel solution with the exact Joukowski result.' },
+  { id: 'heat', title: 'Heat diffusion', model: 'Transient heat transfer', body: 'Mix two thermal modes and measure how quickly each one decays in a plate with fixed-temperature walls.' },
+  { id: 'droplets', title: 'Phase-field droplets', model: 'Diffuse-interface modeling', body: 'Follow two drops as they change shape, with live mass and free-energy checks.' },
+  { id: 'pinn', title: 'A PINN, trained live', model: 'Scientific machine learning', body: 'Train a network on an equation and compare its residual with the true solution error.' },
+] as const;
+---
+<div class:list={['instruments', { compact }]}>
+  {demos.map((demo) => (
+    <a class="instrument" href={`/lab/${demo.id}/`} aria-labelledby={`instrument-${demo.id}`}>
+      <div class="preview grid-bg"><LabPreviews kind={demo.id} /></div>
+      <div class="description">
+        <p class="meta">{demo.model}</p>
+        {compact ? <h3 id={`instrument-${demo.id}`}>{demo.title}</h3> : <h2 id={`instrument-${demo.id}`}>{demo.title}</h2>}
+        <p>{demo.body}</p>
+        <span class="arrow-link">Open<span class="visually-hidden"> {demo.title}</span></span>
+      </div>
+    </a>
+  ))}
+</div>
+
+<style>
+  .instruments { display: grid; gap: 1rem; }
+  .instrument { display: grid; overflow: hidden; min-width: 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-1); color: var(--text-2); text-decoration: none; transition: border-color var(--t-mid) var(--ease); }
+  .instrument:hover { border-color: var(--accent); }
+  .preview { border-bottom: 1px solid var(--border); padding: .8rem; align-self: stretch; display: grid; place-items: center; background-color: var(--plate); }
+  .description { padding: clamp(1rem, 3vw, 1.5rem); display: grid; align-content: start; gap: .55rem; }
+  .description h2, .description h3 { font-size: var(--step-2); color: var(--text); }
+  .description > p:not(.meta) { line-height: 1.55; }
+  .description .arrow-link { margin-top: .2rem; }
+
+  @media (min-width: 640px) {
+    .instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  }
+  @media (min-width: 1000px) {
+    .compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .instruments:not(.compact) .instrument { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
+    .instruments:not(.compact) .preview { border-right: 1px solid var(--border); border-bottom: 0; }
+  }
+</style>

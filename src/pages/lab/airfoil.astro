@@ -7,8 +7,7 @@ import AirfoilLab from '../../islands/AirfoilLab.tsx';
 <Base title="Airfoil panel method" description="Interactive Hess–Smith panel method for NACA 4-digit and Joukowski sections: speed and pressure fields, surface pressure, inviscid lift curve and a live convergence check against the exact Joukowski solution.">
   <LabShell title="Airfoil panel method" short="Airfoil" kicker="Inviscid aerodynamics">
     <p slot="intro">
-      A Hess–Smith panel method ported from my <a href="/research/airfoil-pinn/">Airfoil-PINN</a> project. The single operating point is
-      solved on the main thread as you move a slider; the field, the streamlines and the lift curve are computed in a background thread.
+      Inspect flow, surface pressure and lift from the <a href="/research/airfoil-pinn/">Airfoil-PINN</a> panel solver. Switch to a Joukowski airfoil to compare with the exact solution.
     </p>
     <div class="island-slot"><AirfoilLab client:only="react" /></div>
     <div slot="notes">

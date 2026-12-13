@@ -45,7 +45,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   const sync = () => {
     const dark = root.dataset.theme !== 'light';
     toggle?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#080d14' : '#f6f7f5');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#080d14' : '#f8faf8');
   };
   sync();
   toggle?.addEventListener('click', () => {
@@ -141,9 +141,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   }
 
   .nav a[aria-current='page'] {
-    color: var(--text);
-    box-shadow: inset 0 -2px 0 var(--accent);
-    border-radius: 0;
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent), inset 0 0 0 1px var(--border);
+    background: var(--surface);
   }
 
   .nav .contact-link {
@@ -179,6 +179,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     color: var(--text);
     background: var(--surface);
   }
+
+  .icon-btn[aria-expanded='true'] { background: var(--surface-2); color: var(--accent); }
+  :global(html:not(.js)) .tools { display: none; }
 
   .icon-btn svg {
     width: 20px;
@@ -236,6 +239,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     .menu-toggle {
       display: inline-grid;
     }
+
+    :global(html:not(.js)) .mobile-nav[hidden] { display: block !important; }
   }
 
   @media (min-width: 960px) {

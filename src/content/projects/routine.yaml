@@ -47,4 +47,3 @@ limitations:
 - Rate limits live in memory and reset when the server restarts, which suits a single-user local app only.
 related:
 - otp-auth-api
-- payments-dashboard

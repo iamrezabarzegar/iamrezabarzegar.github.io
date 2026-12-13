@@ -1,12 +1,12 @@
 .lab-app {
   display: grid;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
+  gap: .85rem;
+  margin-top: 1.75rem;
 }
 
 .lab-panel {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-1);
   background: var(--bg-2);
   padding: clamp(1rem, 2.5vw, 1.5rem);
   min-width: 0;
@@ -16,15 +16,20 @@
   display: grid;
   gap: 1.1rem;
   align-content: start;
+  background: var(--surface);
 }
 
 .lab-controls h2,
 .lab-panel h2 {
-  font-size: 1rem;
-  font-family: var(--font-body);
+  font-size: var(--step-1);
+  font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: 0;
 }
+
+.lab-advanced summary { color: var(--accent); min-height: 34px; align-content: center; cursor: pointer; }
+.lab-advanced > div { display: grid; gap: .85rem; padding-top: .55rem; }
+.airfoil-field { aspect-ratio: 2.02; margin-top: .75rem; }
 
 .lab-slider {
   display: grid;
@@ -57,11 +62,10 @@
   flex-wrap: wrap;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
-  overflow: hidden;
 }
 
 .lab-seg button {
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 0.75rem;
   border: 0;
   border-right: 1px solid var(--border-strong);
@@ -96,7 +100,7 @@
   grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
   gap: 0;
   margin: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-strong);
 }
 
 .lab-readout {
@@ -114,7 +118,7 @@
 
 .lab-readout dd {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--step-1);
 }
 
 .lab-readout .lab-note {
@@ -129,7 +133,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-1);
   overflow: hidden;
-  background: var(--bg);
+  background: var(--plate);
 }
 
 .lab-canvas canvas {
@@ -156,7 +160,15 @@
 
 .lab-chart {
   margin: 0;
+  min-width: 0;
 }
+
+.lab-chart-data { margin-top: .55rem; font-size: .85rem; }
+.lab-chart-data summary { color: var(--accent); cursor: pointer; min-height: 32px; align-content: center; }
+.lab-chart-data input { width: 100%; accent-color: var(--accent); min-height: 32px; }
+.lab-chart-data table { width: 100%; border-collapse: collapse; line-height: 1.45; }
+.lab-chart-data th, .lab-chart-data td { border-bottom: 1px solid var(--border); padding: .3rem; text-align: left; overflow-wrap: anywhere; }
+.lab-chart-data td { font-family: var(--font-mono); }
 
 .lab-chart svg {
   width: 100%;
@@ -198,7 +210,7 @@
 
 @media (min-width: 1040px) {
   .lab-app {
-    grid-template-columns: 19rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, .34fr) minmax(0, 1fr);
     align-items: start;
   }
 

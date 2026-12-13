@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const pages = ['/', '/research/', '/research/heated-cylinder-wake-pinn/', '/engineering/', '/engineering/f1tenth-autonomous-racing/', '/projects/', '/lab/', '/lab/airfoil/', '/lab/droplets/', '/lab/pinn/', '/about/', '/contact/', '/404.html'];
+const pages = ['/', '/research/', '/research/heated-cylinder-wake-pinn/', '/research/spectranet/', '/engineering/', '/engineering/crystallologic/', '/projects/', '/lab/', '/lab/airfoil/', '/lab/heat/', '/lab/droplets/', '/lab/pinn/', '/about/', '/contact/', '/404.html'];
 
 for (const theme of ['dark', 'light']) {
   for (const path of pages) {

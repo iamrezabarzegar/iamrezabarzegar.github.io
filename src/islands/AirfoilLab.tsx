@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { integrateLoads, resampleLoop, solvePanels, surfaceCp } from '../lib/aero';
 import { generateNaca4, nacaName, thinAirfoilZeroLift, type Point } from '../lib/naca';
 import { liftCoefficient, makeSection, surface } from '../lib/joukowski';
-import { diverging, gradientStops, viridis } from '../lib/colormap';
+import { diverging, gradientStops, pressureColor, viridis } from '../lib/colormap';
 import LineChart from './LineChart';
 import { Readout, Segmented, Slider, fmt, useTheme } from './ui';
 
@@ -121,7 +121,7 @@ export default function AirfoilLab() {
       for (let i = 0; i < data.length; i++) {
         const v = data[i];
         if (Number.isNaN(v)) continue;
-        const c = view === 'speed' ? viridis(v / 2) : diverging(1 - (v + 3) / 4);
+        const c = view === 'speed' ? viridis(v / 2) : pressureColor(v);
         img.data[4 * i] = c[0];
         img.data[4 * i + 1] = c[1];
         img.data[4 * i + 2] = c[2];
@@ -173,7 +173,8 @@ export default function AirfoilLab() {
   }, [polar]);
   const thin = geom.naca ? thinAirfoilZeroLift(geom.naca) / DEG : null;
   const sol = point.sol;
-  const err = exactCl ? (sol.cl - exactCl) / exactCl : null;
+  const useAbsoluteError = exactCl !== null && Math.abs(exactCl) < 1e-3;
+  const err = exactCl === null ? null : useAbsoluteError ? sol.cl - exactCl : (sol.cl - exactCl) / exactCl;
 
   return (
     <div className="lab-app">
@@ -188,38 +189,7 @@ export default function AirfoilLab() {
             { value: 'joukowski', label: 'Joukowski (exact)' },
           ]}
         />
-        {shape === 'naca' ? (
-          <>
-            <div>
-              <span className="lab-label">Presets</span>
-              <div className="lab-seg" role="group" aria-label="NACA presets">
-                {PRESETS.map((c) => {
-                  const on = m === Number(c[0]) && (m === 0 || pp === Number(c[1])) && t === Number(c.slice(2));
-                  return (
-                    <button key={c} type="button" aria-pressed={on} onClick={() => { setM(Number(c[0])); setP(Number(c[1]) || 4); setT(Number(c.slice(2))); }}>
-                      {c}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <Slider label="Maximum camber" value={m} min={0} max={9} step={1} onChange={setM} format={(v) => `${v}% c`} />
-            <Slider label="Camber position" value={pp} min={1} max={9} step={1} onChange={setP} format={(v) => `${v * 10}% c`} disabled={m === 0} />
-            <Slider label="Thickness" value={t} min={6} max={24} step={1} onChange={setT} format={(v) => `${v}% c`} />
-          </>
-        ) : (
-          <>
-            <Slider label="Thickness offset of the circle" value={jt} min={0.04} max={0.16} step={0.01} onChange={setJt} format={(v) => v.toFixed(2)} />
-            <Slider label="Camber offset of the circle" value={jc} min={0} max={0.14} step={0.01} onChange={setJc} format={(v) => v.toFixed(2)} />
-          </>
-        )}
         <Slider label="Angle of attack" value={alpha} min={-6} max={14} step={0.5} onChange={setAlpha} format={(v) => `${v.toFixed(1)}°`} />
-        <Segmented
-          label="Panels"
-          value={panels}
-          onChange={setPanels}
-          options={['60', '90', '130', '200'].map((v) => ({ value: v, label: v }))}
-        />
         <Segmented
           label="Field"
           value={view}
@@ -229,17 +199,53 @@ export default function AirfoilLab() {
             { value: 'cp', label: 'Pressure' },
           ]}
         />
+        <details className="lab-advanced">
+          <summary>Geometry and resolution</summary>
+          <div>
+            {shape === 'naca' ? (
+              <>
+                <div>
+                  <span className="lab-label">Presets</span>
+                  <div className="lab-seg" role="group" aria-label="NACA presets">
+                    {PRESETS.map((c) => {
+                      const on = m === Number(c[0]) && (m === 0 || pp === Number(c[1])) && t === Number(c.slice(2));
+                      return (
+                        <button key={c} type="button" aria-pressed={on} onClick={() => { setM(Number(c[0])); setP(Number(c[1]) || 4); setT(Number(c.slice(2))); }}>
+                          {c}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <Slider label="Maximum camber" value={m} min={0} max={9} step={1} onChange={setM} format={(v) => `${v}% c`} />
+                <Slider label="Camber position" value={pp} min={1} max={9} step={1} onChange={setP} format={(v) => `${v * 10}% c`} disabled={m === 0} />
+                <Slider label="Thickness" value={t} min={6} max={24} step={1} onChange={setT} format={(v) => `${v}% c`} />
+              </>
+            ) : (
+              <>
+                <Slider label="Thickness offset of the circle" value={jt} min={0.04} max={0.16} step={0.01} onChange={setJt} format={(v) => v.toFixed(2)} />
+                <Slider label="Camber offset of the circle" value={jc} min={0} max={0.14} step={0.01} onChange={setJc} format={(v) => v.toFixed(2)} />
+              </>
+            )}
+            <Segmented
+              label="Panels"
+              value={panels}
+              onChange={setPanels}
+              options={['60', '90', '130', '200'].map((v) => ({ value: v, label: v }))}
+            />
+          </div>
+        </details>
       </div>
 
       <div className="lab-panel">
         <h2>{geom.name} at {alpha.toFixed(1)}°</h2>
-        <div className="lab-canvas" ref={box} style={{ marginTop: '0.75rem' }}>
+        <div className="lab-canvas airfoil-field" ref={box}>
           <canvas ref={canvas} role="img" aria-label={`${view === 'speed' ? 'Speed' : 'Pressure coefficient'} field around ${geom.name} at ${alpha} degrees, with streamlines`} />
         </div>
-        <div className="lab-colorbar" aria-hidden="true">
-          <span>{view === 'speed' ? '0' : 'Cp 1'}</span>
-          <span style={{ background: `linear-gradient(90deg, ${view === 'speed' ? gradientStops(viridis) : gradientStops((x) => diverging(1 - x))})` }} />
-          <span>{view === 'speed' ? '|V|/U∞ 2' : '−3'}</span>
+        <div className="lab-colorbar" role="img" aria-label={view === 'speed' ? 'Speed normalized by freestream, clipped at two' : 'Pressure coefficient, clipped from minus 2.4 to plus one'}>
+          <span>{view === 'speed' ? '|V|/U∞ 0' : 'Cₚ −2.4'}</span>
+          <span style={{ background: `linear-gradient(90deg, ${gradientStops(view === 'speed' ? viridis : diverging)})` }} />
+          <span>{view === 'speed' ? '2+' : '+1'}</span>
         </div>
         <dl className="lab-readouts" style={{ marginTop: '1rem' }}>
           <Readout label={<>Lift coefficient C<sub>L</sub>, circulation</>} value={sol.cl.toFixed(4)} />
@@ -248,7 +254,7 @@ export default function AirfoilLab() {
           {exactCl !== null ? (
             <>
               <Readout label={<>C<sub>L</sub>, exact</>} value={exactCl.toFixed(4)} />
-              <Readout label="Panel error" value={`${(100 * (err ?? 0)).toFixed(2)}%`} note={`${panels} panels`} />
+              <Readout label="Panel error" value={useAbsoluteError ? Math.abs(err ?? 0).toExponential(2) : `${(100 * (err ?? 0)).toFixed(2)}%`} note={useAbsoluteError ? `absolute error near zero lift · ${panels} panels` : `${panels} panels`} />
             </>
           ) : (
             <>
@@ -287,22 +293,21 @@ export default function AirfoilLab() {
         {geom.jk && conv && exactCl !== null && (
           <div style={{ marginTop: '1.25rem' }}>
             <LineChart
-              title="Relative lift error against the exact Joukowski solution as panels are refined"
+              title={useAbsoluteError ? "Absolute lift error near zero lift" : "Relative lift error against the exact Joukowski solution as panels are refined"}
               colors={colors}
               logY
               xLabel="number of panels"
-              yLabel="|C_L error| / C_L"
-              series={[{ label: 'panel method against the exact solution', color: colors['accent-2'], markers: true, points: conv.counts.map((n, i) => [n, Math.abs(conv.cl[i] - exactCl) / Math.abs(exactCl)]) }]}
+              yLabel={useAbsoluteError ? "|C_L error|" : "|C_L error| / |C_L|"}
+              series={[{ label: 'panel method against the exact solution', color: colors['accent-2'], markers: true, points: conv.counts.map((n, i) => [n, Math.abs(conv.cl[i] - exactCl) / (useAbsoluteError ? 1 : Math.abs(exactCl))]) }]}
             />
           </div>
         )}
         <p className="lab-status" aria-live="polite">
           {geom.jk
-            ? `Exact circulation Γ = 4πa sin(α + β); the panel solution differs by ${fmt(100 * Math.abs(err ?? 0), 2)}% at ${panels} panels.`
+            ? useAbsoluteError ? `Near zero lift, the absolute coefficient error is ${fmt(Math.abs(err ?? 0))} at ${panels} panels.` : `Exact circulation Γ = 4πa sin(α + β); the panel solution differs by ${fmt(100 * Math.abs(err ?? 0), 2)}% at ${panels} panels.`
             : `Inviscid and incompressible: no viscosity, so no drag, separation or stall appear at any angle.`}
         </p>
       </div>
     </div>
   );
 }
-
