@@ -109,5 +109,5 @@ export function initHeat(root: HTMLElement) {
   render();
   canvas.hidden = false;
   root.querySelector('[data-heat-static]')?.setAttribute('hidden', '');
-  root.querySelector<HTMLElement>('[data-heat-controls]')!.hidden = false;
+  root.classList.add('is-ready');
 }

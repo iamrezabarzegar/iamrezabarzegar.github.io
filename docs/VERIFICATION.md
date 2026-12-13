@@ -20,7 +20,7 @@ Lighthouse 13.8.0 on Windows with Chrome headless, comparing the local GitHub Pa
 | Project archive, mobile | 99 → 98 | 1.2 s → 1.2 s | 0 → 0 |
 | Airfoil Lab, mobile | 100 → 100 | 1.1 s → 1.2 s | 0 → 0 |
 
-All five pages scored 100 for accessibility, best practices and SEO in these audits. The archive uses lazy thumbnails, and the scientific simulations retain work limits and background workers where appropriate. Frame rate varies by device. Field Core Web Vitals require real-user measurements.
+The new heat instrument scored 100 for performance on mobile, with 1.5 s LCP and zero CLS after reserving the controls’ space during initialization. All six pages scored 100 for accessibility, best practices and SEO in these audits. The archive uses lazy thumbnails, and the scientific simulations retain work limits and background workers where appropriate. Frame rate varies by device. Field Core Web Vitals require real-user measurements.
 
 ## Browser coverage
 

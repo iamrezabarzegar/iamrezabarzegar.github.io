@@ -108,6 +108,30 @@ test('heat plate updates exact mode amplitudes when time changes and resets @cro
   await page.getByRole('button', { name: 'Pause' }).click();
 });
 
+test('heat plot stays in place while its controls initialize', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let release = () => {};
+  const loadScript = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(/\/_astro\/heat\.astro[^/]*\.js$/, async (route) => {
+    await loadScript;
+    await route.continue();
+  });
+  await page.goto('/lab/heat/', { waitUntil: 'commit' });
+  const plot = page.locator('.heat-plot');
+  let initialY: number | undefined;
+  try {
+    await expect(page.locator('[data-heat-static]')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect(page.locator('[data-heat].is-ready')).toHaveCount(0);
+    initialY = (await plot.boundingBox())?.y;
+  } finally {
+    release();
+  }
+  await expect(page.locator('[data-heat] canvas')).toBeVisible();
+  const finalY = (await plot.boundingBox())?.y;
+  expect(Math.abs((initialY ?? 0) - (finalY ?? 0))).toBeLessThanOrEqual(1);
+});
+
 test('airfoil lab solves and checks itself against the exact solution @cross', async ({ page }) => {
   await page.goto('/lab/airfoil/');
   await page.getByRole('button', { name: 'Joukowski (exact)' }).click();

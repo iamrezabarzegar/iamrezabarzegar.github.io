@@ -16,7 +16,7 @@ const cells = Array.from({ length: 22 * 22 }, (_, i) => {
   <LabShell title="Heat diffusion in a plate" short="Heat diffusion" kicker="Transient heat transfer">
     <p slot="intro">Watch two temperature patterns decay in a 1 m square. The same material diffusivity governs both patterns, but the finer one fades faster.</p>
     <div data-heat class="lab-app heat-app">
-      <div class="lab-panel lab-controls" data-heat-controls hidden>
+      <div class="lab-panel lab-controls" data-heat-controls>
         <h2>Plate settings</h2>
         <label class="lab-slider">
           <span class="lab-slider-top"><span>Thermal diffusivity</span><output data-diff-out>1.5 × 10⁻³ m²/s</output></span>
@@ -84,6 +84,8 @@ const cells = Array.from({ length: 22 * 22 }, (_, i) => {
 </script>
 
 <style>
+  .heat-app:not(:global(.is-ready)) [data-heat-controls] { visibility: hidden; }
+  :global(html:not(.js)) [data-heat-controls] { display: none; }
   .heat-results { display: grid; gap: 1.15rem; }
   .heat-figure { display: grid; grid-template-areas: 'y plot' '. x'; grid-template-columns: auto minmax(0, 1fr); gap: .35rem; max-width: 32rem; margin-inline: auto; }
   .heat-plot { grid-area: plot; aspect-ratio: 1; background: var(--plate); border: 1px solid var(--border-strong); }
